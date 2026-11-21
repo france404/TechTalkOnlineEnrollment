@@ -1,0 +1,20 @@
+Gmail
+Noreply.TechTalkGadgetsRepair@gmail.com
+Techtalk@123
+....................................................
+Temporary admin account from the seeder:
+
+Email: noreply.techtalkgadgetsrepair@gmail.com
+Password: Admin@123
+........................................................
+Cloudflare Tunnel
+cloudflared tunnel --url http://localhost:8000
+
+& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8000
+
+dev tunnel url
+https://rpm-drugs-nato-heat.trycloudflare.com/
+............................................
+
+SMTP GMAIL 
+xoek ctib aigs ztaq

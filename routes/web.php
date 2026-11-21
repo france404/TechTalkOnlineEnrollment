@@ -1,0 +1,270 @@
+<?php
+
+use App\Http\Controllers\Admin\AchievementController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\ApplicantController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EnrolledStudentController;
+use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Admin\PaymentVerificationController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\QrCodeController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TrainingBatchController;
+use App\Http\Controllers\Admin\TrainingLocationController;
+use App\Http\Controllers\Admin\TrainingProgramController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Applicant\DashboardController;
+use App\Http\Controllers\Applicant\EnrollmentController;
+use App\Http\Controllers\Applicant\EnrollmentWizardController;
+use App\Http\Controllers\Applicant\NotificationController;
+use App\Http\Controllers\Applicant\PaymentController;
+use App\Http\Controllers\Applicant\ProfileController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LoginOtpController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Website
+|--------------------------------------------------------------------------
+*/
+Route::name('public.')->group(function (): void {
+    Route::get('/', [HomeController::class, 'home'])->name('home');
+    Route::get('/about', [HomeController::class, 'about'])->name('about');
+    Route::get('/training', [HomeController::class, 'training'])->name('training');
+    Route::get('/how-to-enroll', [HomeController::class, 'howToEnroll'])->name('how-to-enroll');
+    Route::get('/achievements', [HomeController::class, 'achievements'])->name('achievements');
+    Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+    Route::get('/techtalk-branch', [HomeController::class, 'branches'])->name('branches');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Authentication
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
+});
+
+Route::middleware('otp.pending')->group(function (): void {
+    Route::get('/login/otp', [LoginOtpController::class, 'show'])->name('login.otp.show');
+    Route::post('/login/otp', [LoginOtpController::class, 'verify'])->name('login.otp.verify');
+    Route::post('/login/otp/resend', [LoginOtpController::class, 'resend'])
+        ->middleware('throttle:3,1')
+        ->name('login.otp.resend');
+});
+
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Email Verification
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function (): void {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')->name('verification.resend');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Secure Document Downloads
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function (): void {
+    Route::get('/documents/requirements/{requirement}', [DocumentController::class, 'requirement'])
+        ->name('documents.requirement');
+    Route::get('/documents/requirements/{requirement}/preview', [DocumentController::class, 'requirementPreview'])
+        ->name('documents.requirement.preview');
+    Route::get('/documents/payments/{payment}', [DocumentController::class, 'paymentProof'])
+        ->name('documents.payment-proof');
+    Route::get('/documents/payments/{payment}/preview', [DocumentController::class, 'paymentProofPreview'])
+        ->name('documents.payment-proof.preview');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Applicant Portal
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'otp.verified', 'role:applicant|admin'])->prefix('portal')->name('applicant.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/enrollment/start', [EnrollmentWizardController::class, 'start'])->name('enrollment.start');
+    Route::get('/enrollment/create/{step}', [EnrollmentWizardController::class, 'show'])
+        ->whereNumber('step')->name('enrollment.create');
+    Route::post('/enrollment/create/{step}', [EnrollmentWizardController::class, 'save'])
+        ->whereNumber('step')->name('enrollment.save');
+    Route::post('/enrollment/submit', [EnrollmentWizardController::class, 'submit'])->name('enrollment.submit');
+    Route::post('/enrollment/cancel', [EnrollmentWizardController::class, 'cancel'])->name('enrollment.cancel');
+
+    Route::get('/my-enrollment', [EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('/my-enrollment/{enrollment}', [EnrollmentController::class, 'show'])->name('enrollments.show');
+    Route::get('/my-enrollment/{enrollment}/confirmation', [EnrollmentController::class, 'confirmation'])->name('enrollments.confirmation');
+    Route::get('/my-enrollment/{enrollment}/confirmation/print', [EnrollmentController::class, 'printConfirmation'])->name('enrollments.confirmation.print');
+    Route::post('/my-enrollment/{enrollment}/cancel', [EnrollmentController::class, 'cancel'])->name('enrollments.cancel');
+
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/my-enrollment/{enrollment}/payment', [PaymentController::class, 'create'])->name('payments.create');
+    Route::post('/my-enrollment/{enrollment}/payment', [PaymentController::class, 'store'])->name('payments.store');
+
+    Route::get('/training-programs', [ProfileController::class, 'programs'])->name('programs');
+    Route::get('/schedule', [NotificationController::class, 'schedules'])->name('schedules');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/password', [ProfileController::class, 'passwordForm'])->name('password');
+    Route::put('/password', [ProfileController::class, 'passwordUpdate'])->name('password.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Portal
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'otp.verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Applicants
+    Route::get('/applicants', [ApplicantController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/export', [ApplicantController::class, 'export'])->name('applicants.export');
+    Route::get('/applicants/{applicant}', [ApplicantController::class, 'show'])
+        ->whereNumber('applicant')->name('applicants.show');
+    Route::get('/applicants/{applicant}/edit', [ApplicantController::class, 'edit'])
+        ->whereNumber('applicant')->name('applicants.edit');
+    Route::put('/applicants/{applicant}', [ApplicantController::class, 'update'])
+        ->whereNumber('applicant')->name('applicants.update');
+
+    // Enrollments
+    Route::get('/enrollments', [AdminEnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('/enrollments/export', [AdminEnrollmentController::class, 'export'])->name('enrollments.export');
+    Route::get('/enrollments/{enrollment}', [AdminEnrollmentController::class, 'show'])
+        ->whereNumber('enrollment')->name('enrollments.show');
+    Route::post('/enrollments/{enrollment}/status', [AdminEnrollmentController::class, 'updateStatus'])
+        ->whereNumber('enrollment')->name('enrollments.update-status');
+
+    // Training Programs
+    Route::get('/programs', [TrainingProgramController::class, 'index'])->name('programs.index');
+    Route::get('/programs/create', [TrainingProgramController::class, 'create'])->name('programs.create');
+    Route::post('/programs', [TrainingProgramController::class, 'store'])->name('programs.store');
+    Route::get('/programs/{program}/edit', [TrainingProgramController::class, 'edit'])
+        ->whereNumber('program')->name('programs.edit');
+    Route::put('/programs/{program}', [TrainingProgramController::class, 'update'])
+        ->whereNumber('program')->name('programs.update');
+    Route::post('/programs/{program}/modules', [TrainingProgramController::class, 'storeModule'])
+        ->whereNumber('program')->name('programs.modules.store');
+    Route::put('/programs/{program}/modules/{module}', [TrainingProgramController::class, 'updateModule'])
+        ->whereNumber('program')->whereNumber('module')->name('programs.modules.update');
+    Route::delete('/programs/{program}/modules/{module}', [TrainingProgramController::class, 'destroyModule'])
+        ->whereNumber('program')->whereNumber('module')->name('programs.modules.destroy');
+
+    // Training Batches & Schedules
+    Route::get('/batches', [TrainingBatchController::class, 'index'])->name('batches.index');
+    Route::get('/batches/create', [TrainingBatchController::class, 'create'])->name('batches.create');
+    Route::post('/batches', [TrainingBatchController::class, 'store'])->name('batches.store');
+    Route::get('/batches/{batch}/edit', [TrainingBatchController::class, 'edit'])
+        ->whereNumber('batch')->name('batches.edit');
+    Route::put('/batches/{batch}', [TrainingBatchController::class, 'update'])
+        ->whereNumber('batch')->name('batches.update');
+    Route::get('/schedules', [TrainingBatchController::class, 'index'])->name('schedules.index');
+
+    // Batches & Location
+    Route::get('/batches-location/enrolled-students', [EnrolledStudentController::class, 'index'])
+        ->name('batches-location.enrolled-students');
+    Route::get('/batches-location/locations', [TrainingLocationController::class, 'index'])
+        ->name('batches-location.locations.index');
+    Route::get('/batches-location/locations/create', [TrainingLocationController::class, 'create'])
+        ->name('batches-location.locations.create');
+    Route::post('/batches-location/locations', [TrainingLocationController::class, 'store'])
+        ->name('batches-location.locations.store');
+    Route::get('/batches-location/locations/{location}/edit', [TrainingLocationController::class, 'edit'])
+        ->whereNumber('location')->name('batches-location.locations.edit');
+    Route::put('/batches-location/locations/{location}', [TrainingLocationController::class, 'update'])
+        ->whereNumber('location')->name('batches-location.locations.update');
+    Route::delete('/batches-location/locations/{location}', [TrainingLocationController::class, 'destroy'])
+        ->whereNumber('location')->name('batches-location.locations.destroy');
+
+    // Payment Verification
+    Route::get('/payments', [PaymentVerificationController::class, 'index'])->name('payments.index');
+    Route::get('/payments/export', [PaymentVerificationController::class, 'export'])->name('payments.export');
+    Route::get('/payments/{payment}', [PaymentVerificationController::class, 'show'])
+        ->whereNumber('payment')->name('payments.show');
+    Route::post('/payments/{payment}/decision', [PaymentVerificationController::class, 'decide'])
+        ->whereNumber('payment')->name('payments.decide');
+
+    // Announcements
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])
+        ->whereNumber('announcement')->name('announcements.edit');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])
+        ->whereNumber('announcement')->name('announcements.update');
+    Route::post('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])
+        ->whereNumber('announcement')->name('announcements.publish');
+    Route::post('/announcements/{announcement}/unpublish', [AnnouncementController::class, 'unpublish'])
+        ->whereNumber('announcement')->name('announcements.unpublish');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
+        ->whereNumber('announcement')->name('announcements.destroy');
+
+    // Reports
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+
+    // Users
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+        ->whereNumber('user')->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])
+        ->whereNumber('user')->name('users.update');
+
+    // Settings & Logs
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/logs', [ActivityLogController::class, 'index'])->name('logs.index');
+
+    // QR Code Generator
+    Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr-codes.index');
+    Route::get('/qr-codes/image/{target}', [QrCodeController::class, 'image'])->name('qr-codes.image');
+
+    // Achievements Carousel
+    Route::get('/achievements', [AchievementController::class, 'index'])->name('achievements.index');
+    Route::post('/achievements', [AchievementController::class, 'store'])->name('achievements.store');
+    Route::post('/achievements/{achievement}/move-up', [AchievementController::class, 'moveUp'])
+        ->whereNumber('achievement')->name('achievements.move-up');
+    Route::post('/achievements/{achievement}/move-down', [AchievementController::class, 'moveDown'])
+        ->whereNumber('achievement')->name('achievements.move-down');
+    Route::post('/achievements/{achievement}/toggle-active', [AchievementController::class, 'toggleActive'])
+        ->whereNumber('achievement')->name('achievements.toggle-active');
+    Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy'])
+        ->whereNumber('achievement')->name('achievements.destroy');
+
+    Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [AdminProfileController::class, 'passwordUpdate'])->name('profile.password');
+});
