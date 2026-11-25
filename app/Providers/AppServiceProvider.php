@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Sponsor;
 use App\Models\TrainingProgram;
+use App\Services\EmailOutbox;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -16,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(EmailOutbox::class);
     }
 
     /**

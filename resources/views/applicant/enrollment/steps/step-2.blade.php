@@ -144,6 +144,10 @@
                 <fieldset class="mt-10">
                     <legend class="tech-label text-mint">Background</legend>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                        <x-ui.select label="Technician Knowledge" name="technician_knowledge" required
+                                     placeholder="Select your knowledge level"
+                                     :value="$wizard['technician_knowledge'] ?? auth()->user()->profile?->technician_knowledge"
+                                     :options="\App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS" />
                         <x-ui.select label="Previous Repair Experience" name="previous_repair_experience" required
                                      placeholder="Select your experience level"
                                      :value="$wizard['previous_repair_experience'] ?? auth()->user()->profile?->previous_repair_experience"

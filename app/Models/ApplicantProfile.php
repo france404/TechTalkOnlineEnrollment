@@ -28,6 +28,24 @@ class ApplicantProfile extends Model
         self::REGION_MINDANAO => 'Mindanao',
     ];
 
+    public const TECHNICIAN_KNOWLEDGE_BEGINNER = 'beginner';
+
+    public const TECHNICIAN_KNOWLEDGE_MODERATE = 'moderate';
+
+    public const TECHNICIAN_KNOWLEDGE_INTERMEDIATE = 'intermediate';
+
+    public const TECHNICIAN_KNOWLEDGE_ADVANCED = 'advanced';
+
+    /**
+     * @var array<string, string>
+     */
+    public const TECHNICIAN_KNOWLEDGE_LEVELS = [
+        self::TECHNICIAN_KNOWLEDGE_BEGINNER => 'Beginner — zero knowledge',
+        self::TECHNICIAN_KNOWLEDGE_MODERATE => 'Moderate — has some knowledge',
+        self::TECHNICIAN_KNOWLEDGE_INTERMEDIATE => 'Intermediate — fairly advanced',
+        self::TECHNICIAN_KNOWLEDGE_ADVANCED => 'Advanced — has full knowledge',
+    ];
+
     protected $fillable = [
         'user_id',
         'date_of_birth',
@@ -39,6 +57,7 @@ class ApplicantProfile extends Model
         'emergency_contact_number',
         'occupation',
         'previous_repair_experience',
+        'technician_knowledge',
     ];
 
     /**

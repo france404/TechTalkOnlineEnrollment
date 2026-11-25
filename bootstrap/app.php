@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureLoginOtpVerified;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePendingLoginOtp;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\UseCurrentTunnelUrl;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
             'otp.verified' => EnsureLoginOtpVerified::class,
             'otp.pending' => EnsurePendingLoginOtp::class,
+            'password.changed' => EnsurePasswordChanged::class,
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {

@@ -54,6 +54,7 @@
                     ['user', 'Gender', $applicant->profile?->gender ? ucfirst($applicant->profile->gender) : '—'],
                     ['heart', 'Civil Status', $applicant->profile?->civil_status ? ucfirst($applicant->profile->civil_status) : '—'],
                     ['briefcase', 'Occupation', $applicant->profile?->occupation ?? '—'],
+                    ['cpu', 'Technician Knowledge', \App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS[$applicant->profile?->technician_knowledge ?? ''] ?? '—'],
                     ['wrench', 'Repair Experience', $applicant->profile?->previous_repair_experience ? ucfirst($applicant->profile->previous_repair_experience) : '—'],
                     ['siren', 'Emergency Contact', ($applicant->profile?->emergency_contact_person ?? '—').(! empty($applicant->profile?->emergency_contact_number) ? ' · '.$applicant->profile->emergency_contact_number : '')],
                 ] as [$icon, $label, $value])

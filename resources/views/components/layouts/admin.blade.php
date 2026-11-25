@@ -113,6 +113,30 @@
                         <x-icon name="settings" class="h-4.5 w-4.5" />
                         Website Settings
                     </a>
+                    <div x-data="{ open: {{ request()->routeIs('admin.testing.*') ? 'true' : 'false' }} }">
+                        <button type="button"
+                                @click="open = !open"
+                                class="sidebar-link w-full {{ request()->routeIs('admin.testing.*') ? 'active' : '' }}"
+                                :aria-expanded="open.toString()">
+                            <x-icon name="flask-conical" class="h-4.5 w-4.5" />
+                            <span class="flex-1 text-left">Testing</span>
+                            <span class="inline-flex transition-transform duration-200" :class="open ? 'rotate-180' : ''">
+                                <x-icon name="chevron-down" class="h-4 w-4" />
+                            </span>
+                        </button>
+                        <div x-show="open" x-cloak class="mt-1 space-y-1 pl-4">
+                            <a href="{{ route('admin.testing.email-outbox') }}"
+                               class="sidebar-link {{ request()->routeIs('admin.testing.email-outbox*') ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                Email outbox
+                            </a>
+                            <a href="{{ route('admin.testing.mock-data') }}"
+                               class="sidebar-link {{ request()->routeIs('admin.testing.mock-data*') ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                Mock data
+                            </a>
+                        </div>
+                    </div>
                     <a href="{{ route('admin.logs.index') }}" class="sidebar-link {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}">
                         <x-icon name="scroll-text" class="h-4.5 w-4.5" />
                         Activity Logs

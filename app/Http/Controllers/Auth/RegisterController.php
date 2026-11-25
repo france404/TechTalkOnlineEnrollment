@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Notifications\TemporaryPasswordNotification;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
@@ -18,17 +18,14 @@ class RegisterController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
-        $user = $request->createUser();
+        [$user, $temporaryPassword] = $request->createUserWithTemporaryPassword();
 
         app(ActivityLogger::class)->log($user, 'registered', "New applicant account created for {$user->email}.");
 
-        // Email verification is sent when mail services are configured.
+        $user->notify(new TemporaryPasswordNotification($temporaryPassword));
         $user->sendEmailVerificationNotification();
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('applicant.dashboard')
-            ->with('success', 'Welcome to TechTalk! Your account has been created successfully.');
+        return redirect()->route('login')
+            ->with('status', 'Account created. Check your email for a temporary password, then sign in to set your own password.');
     }
 }

@@ -7,6 +7,10 @@
     'required' => false,
     'hint' => null,
     'autocomplete' => null,
+    'inputmode' => null,
+    'pattern' => null,
+    'maxlength' => null,
+    'filter' => null,
 ])
 
 <div {{ $attributes }}>
@@ -28,6 +32,14 @@
             placeholder="{{ $placeholder }}"
             @if ($required) required @endif
             @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
+            @if ($inputmode || $filter === 'digits') inputmode="{{ $inputmode ?? 'numeric' }}" @endif
+            @if ($pattern) pattern="{{ $pattern }}" @endif
+            @if ($maxlength) maxlength="{{ $maxlength }}" @endif
+            @if ($filter === 'letters')
+                oninput="this.value = this.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿÑñ\s.'\-]/g, '')"
+            @elseif ($filter === 'digits')
+                oninput="this.value = this.value.replace(/\D/g, '')"
+            @endif
             class="form-input @error($name) border-red-500/60 @enderror"
         />
     </div>

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TestingController;
 use App\Http\Controllers\Admin\TrainingBatchController;
 use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\TrainingProgramController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Applicant\NotificationController;
 use App\Http\Controllers\Applicant\PaymentController;
 use App\Http\Controllers\Applicant\ProfileController;
 use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LoginOtpController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -72,6 +74,11 @@ Route::middleware('otp.pending')->group(function (): void {
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+Route::middleware(['auth', 'otp.verified'])->group(function (): void {
+    Route::get('/password/forced', [ForcedPasswordChangeController::class, 'show'])->name('password.forced');
+    Route::put('/password/forced', [ForcedPasswordChangeController::class, 'update'])->name('password.forced.update');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Email Verification
@@ -90,7 +97,7 @@ Route::middleware(['auth'])->group(function (): void {
 | Secure Document Downloads
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth'])->group(function (): void {
+Route::middleware(['auth', 'otp.verified', 'password.changed'])->group(function (): void {
     Route::get('/documents/requirements/{requirement}', [DocumentController::class, 'requirement'])
         ->name('documents.requirement');
     Route::get('/documents/requirements/{requirement}/preview', [DocumentController::class, 'requirementPreview'])
@@ -106,7 +113,7 @@ Route::middleware(['auth'])->group(function (): void {
 | Applicant Portal
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'otp.verified', 'role:applicant|admin'])->prefix('portal')->name('applicant.')->group(function (): void {
+Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:applicant|admin'])->prefix('portal')->name('applicant.')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/enrollment/start', [EnrollmentWizardController::class, 'start'])->name('enrollment.start');
@@ -145,7 +152,7 @@ Route::middleware(['auth', 'otp.verified', 'role:applicant|admin'])->prefix('por
 | Admin Portal
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'otp.verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Applicants
@@ -243,9 +250,16 @@ Route::middleware(['auth', 'otp.verified', 'role:admin'])->prefix('admin')->name
     Route::put('/users/{user}', [UserController::class, 'update'])
         ->whereNumber('user')->name('users.update');
 
-    // Settings & Logs
+    // Settings, Testing & Logs
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/testing', fn () => redirect()->route('admin.testing.mock-data'))->name('testing.index');
+    Route::get('/testing/mock-data', [TestingController::class, 'mockData'])->name('testing.mock-data');
+    Route::post('/testing/mock-data', [TestingController::class, 'generateMock'])->name('testing.mock-data.generate');
+    Route::get('/testing/email-outbox', [TestingController::class, 'emailOutbox'])->name('testing.email-outbox');
+    Route::get('/testing/email-outbox/messages', [TestingController::class, 'emailOutboxMessages'])->name('testing.email-outbox.messages');
+    Route::post('/testing/email-outbox/clear', [TestingController::class, 'clearEmailOutbox'])->name('testing.email-outbox.clear');
+    Route::post('/testing/email-outbox/send', [TestingController::class, 'sendNotification'])->name('testing.email-outbox.send');
     Route::get('/logs', [ActivityLogController::class, 'index'])->name('logs.index');
 
     // QR Code Generator

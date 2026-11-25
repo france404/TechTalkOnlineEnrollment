@@ -38,6 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'contact_number',
         'password',
+        'must_change_password',
         'role',
         'status',
     ];
@@ -62,7 +63,13 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
+    }
+
+    public function mustChangePassword(): bool
+    {
+        return (bool) $this->must_change_password;
     }
 
     public function profile(): HasOne

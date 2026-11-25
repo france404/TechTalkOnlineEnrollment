@@ -148,6 +148,103 @@ window.prepareSponsorLogoInput = async function prepareSponsorLogoInput(event) {
 /**
  * File upload component with preview and client-side validation feedback.
  */
+Alpine.data('emailOutbox', ({ messagesUrl, clearUrl, csrf, initialMessages = [] }) => ({
+    messages: initialMessages,
+    selectedId: null,
+    polling: false,
+    clearing: false,
+    timer: null,
+    get selected() {
+        return this.messages.find((message) => message.id === this.selectedId) || null;
+    },
+    init() {
+        if (this.messages.length > 0) {
+            this.selectedId = this.messages[0].id;
+        }
+        this.poll();
+        this.timer = setInterval(() => this.poll(), 3000);
+        this.$el.addEventListener('alpine:destroying', () => {
+            if (this.timer) {
+                clearInterval(this.timer);
+            }
+        }, { once: true });
+    },
+    async poll() {
+        this.polling = true;
+        try {
+            const response = await fetch(messagesUrl, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!response.ok) {
+                return;
+            }
+            const payload = await response.json();
+            this.messages = payload.messages || [];
+            if (this.selectedId && !this.messages.some((message) => message.id === this.selectedId)) {
+                this.selectedId = this.messages[0]?.id || null;
+            }
+        } finally {
+            this.polling = false;
+        }
+    },
+    select(id) {
+        this.selectedId = id;
+    },
+    formatTime(value) {
+        if (!value) {
+            return '—';
+        }
+        try {
+            return new Date(value).toLocaleString();
+        } catch (error) {
+            return value;
+        }
+    },
+    previewHtml(message) {
+        if (message.html) {
+            return message.html;
+        }
+        const text = message.text || 'No body.';
+        return `<pre style="font-family: ui-monospace, monospace; white-space: pre-wrap; padding: 1rem; color: #111;">${this.escapeHtml(text)}</pre>`;
+    },
+    escapeHtml(value) {
+        return String(value)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+    },
+    async clearInbox() {
+        if (this.messages.length === 0 || this.clearing) {
+            return;
+        }
+        if (!window.confirm('Clear all captured emails from the outbox?')) {
+            return;
+        }
+        this.clearing = true;
+        try {
+            const response = await fetch(clearUrl, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({}),
+            });
+            if (response.ok) {
+                this.messages = [];
+                this.selectedId = null;
+            }
+        } finally {
+            this.clearing = false;
+        }
+    },
+}));
+
 Alpine.data('fileUpload', ({ name, existing = null }) => ({
     fileName: existing ? existing.name : '',
     fileMeta: existing ? existing.meta : '',

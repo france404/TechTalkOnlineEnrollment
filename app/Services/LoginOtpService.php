@@ -30,6 +30,16 @@ class LoginOtpService
     }
 
     /**
+     * Local default admin skips OTP so the seeded account stays usable
+     * when the shared noreply inbox / mail log is hard to reach.
+     */
+    public function shouldBypass(User $user): bool
+    {
+        return app()->environment('local')
+            && strcasecmp($user->email, AdminUserSeeder::EMAIL) === 0;
+    }
+
+    /**
      * Start a pending login challenge and email a fresh OTP.
      */
     public function start(Request $request, User $user, bool $remember): void

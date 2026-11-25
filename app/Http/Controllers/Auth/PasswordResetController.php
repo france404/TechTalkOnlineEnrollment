@@ -48,6 +48,7 @@ class PasswordResetController extends Controller
             function ($user, string $password): void {
                 $user->forceFill([
                     'password' => Hash::make($password),
+                    'must_change_password' => false,
                 ])->save();
 
                 app(ActivityLogger::class)->log($user, 'password_reset', "Password reset completed for {$user->email}.");

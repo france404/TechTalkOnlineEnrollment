@@ -9,7 +9,7 @@ class AdminUserSeeder extends Seeder
 {
     public const EMAIL = 'noreply.techtalkgadgetsrepair@gmail.com';
 
-    public const PASSWORD = 'Admin@2026';
+    public const PASSWORD = 'Admin@123';
 
     /**
      * Creates the primary administrator account used on local and tunnel.

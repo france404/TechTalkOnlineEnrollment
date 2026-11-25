@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ApplicantProfile;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EnrollmentStepTwoRequest extends FormRequest
 {
@@ -29,6 +31,7 @@ class EnrollmentStepTwoRequest extends FormRequest
             'training_batch_id' => ['nullable', 'integer', 'exists:training_batches,id'],
             'enrollment_type' => ['required', 'in:early_bird,regular'],
             'previous_repair_experience' => ['required', 'in:none,basic,intermediate,advanced'],
+            'technician_knowledge' => ['required', Rule::in(array_keys(ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS))],
             'occupation' => ['nullable', 'string', 'max:150'],
         ];
     }

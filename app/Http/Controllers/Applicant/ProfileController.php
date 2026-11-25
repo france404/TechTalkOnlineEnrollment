@@ -54,7 +54,10 @@ class ProfileController extends Controller
     public function passwordUpdate(PasswordChangeRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->update(['password' => $request->string('password')]);
+        $user->update([
+            'password' => $request->string('password'),
+            'must_change_password' => false,
+        ]);
 
         app(ActivityLogger::class)->log($user, 'password_changed', "Password changed for {$user->email}.");
 

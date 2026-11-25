@@ -7,6 +7,12 @@
                 <p class="mt-2 text-sm text-mist">Sign in to continue your enrollment journey.</p>
             </div>
 
+            @if (session('status'))
+                <div class="mb-5 rounded-xl border border-mint/30 bg-mint/10 px-4 py-3 text-sm text-mint">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('login.attempt') }}" class="space-y-5">
                 @csrf
 

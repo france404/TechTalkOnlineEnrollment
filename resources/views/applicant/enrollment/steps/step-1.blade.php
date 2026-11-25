@@ -18,13 +18,14 @@
                     <div class="mt-4 grid gap-5 sm:grid-cols-2">
                         <x-ui.input label="First Name" name="first_name" required
                                     :value="$wizard['first_name'] ?? auth()->user()->first_name"
-                                    placeholder="Juan" autocomplete="given-name" />
+                                    placeholder="Juan" autocomplete="given-name" filter="letters" />
                         <x-ui.input label="Middle Name" name="middle_name"
                                     :value="$wizard['middle_name'] ?? auth()->user()->middle_name"
-                                    placeholder="Reyes" autocomplete="additional-name" hint="Leave blank if none." />
+                                    placeholder="Reyes" autocomplete="additional-name" filter="letters"
+                                    hint="Leave blank if none. Letters only — no numbers." />
                         <x-ui.input label="Last Name" name="last_name" required
                                     :value="$wizard['last_name'] ?? auth()->user()->last_name"
-                                    placeholder="Dela Cruz" autocomplete="family-name" />
+                                    placeholder="Dela Cruz" autocomplete="family-name" filter="letters" />
                         <x-ui.input label="Suffix" name="suffix"
                                     :value="$wizard['suffix'] ?? auth()->user()->suffix"
                                     placeholder="Jr., Sr., III" autocomplete="honorific-suffix" hint="Leave blank if none." />
@@ -59,7 +60,9 @@
                                      :options="\App\Models\ApplicantProfile::REGIONS" />
                         <x-ui.input label="Contact Number" name="contact_number" required
                                     :value="$wizard['contact_number'] ?? auth()->user()->contact_number"
-                                    placeholder="09XX XXX XXXX" autocomplete="tel" />
+                                    placeholder="09XXXXXXXXX" autocomplete="tel"
+                                    filter="digits" maxlength="11"
+                                    hint="Numbers only — 11-digit mobile number (09XXXXXXXXX)." />
                         <x-ui.input label="Email Address" name="email" type="email" required
                                     :value="$wizard['email'] ?? auth()->user()->email"
                                     placeholder="you@example.com" autocomplete="email" />
@@ -72,10 +75,11 @@
                     <div class="mt-4 grid gap-5 sm:grid-cols-2">
                         <x-ui.input label="Emergency Contact Person" name="emergency_contact_person" required
                                     :value="$wizard['emergency_contact_person'] ?? auth()->user()->profile?->emergency_contact_person"
-                                    placeholder="Parent, guardian, or relative's full name" />
+                                    placeholder="Parent, guardian, or relative's full name" filter="letters" />
                         <x-ui.input label="Emergency Contact Number" name="emergency_contact_number" required
                                     :value="$wizard['emergency_contact_number'] ?? auth()->user()->profile?->emergency_contact_number"
-                                    placeholder="09XX XXX XXXX" />
+                                    placeholder="09XXXXXXXXX" filter="digits" maxlength="11"
+                                    hint="Numbers only — 11-digit mobile number (09XXXXXXXXX)." />
                     </div>
                 </fieldset>
 

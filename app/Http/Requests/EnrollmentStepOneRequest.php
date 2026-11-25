@@ -29,19 +29,19 @@ class EnrollmentStepOneRequest extends FormRequest
         $maxAge = now()->subYears(15)->year;
 
         return [
-            'first_name' => ['required', 'string', 'max:100'],
-            'middle_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['required', 'string', 'max:100', 'regex:/^[\p{L}\s.\'\-]+$/u'],
+            'middle_name' => ['nullable', 'string', 'max:100', 'regex:/^[\p{L}\s.\'\-]+$/u'],
+            'last_name' => ['required', 'string', 'max:100', 'regex:/^[\p{L}\s.\'\-]+$/u'],
             'suffix' => ['nullable', 'string', 'max:20'],
             'date_of_birth' => ['required', 'date', 'before:today', "before_or_equal:{$maxAge}-12-31"],
             'gender' => ['required', 'in:male,female,other,prefer_not_to_say'],
             'civil_status' => ['required', 'in:single,married,annulled,separated,widowed'],
             'complete_address' => ['required', 'string', 'max:500'],
             'region' => ['required', 'string', Rule::in(array_keys(ApplicantProfile::REGIONS))],
-            'contact_number' => ['required', 'string', 'max:30', 'regex:/^(\+?\d[\d\s\-()]{6,}\d)$/'],
+            'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
             'email' => ['required', 'email'],
-            'emergency_contact_person' => ['required', 'string', 'max:150'],
-            'emergency_contact_number' => ['required', 'string', 'max:30', 'regex:/^(\+?\d[\d\s\-()]{6,}\d)$/'],
+            'emergency_contact_person' => ['required', 'string', 'max:150', 'regex:/^[\p{L}\s.\'\-]+$/u'],
+            'emergency_contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
         ];
     }
 
@@ -52,8 +52,27 @@ class EnrollmentStepOneRequest extends FormRequest
     {
         return [
             'date_of_birth.before_or_equal' => 'Applicants must be at least 15 years old.',
-            'contact_number.regex' => 'Please enter a valid contact number.',
-            'emergency_contact_number.regex' => 'Please enter a valid emergency contact number.',
+            'first_name.regex' => 'First name may only contain letters — numbers are not allowed.',
+            'middle_name.regex' => 'Middle name may only contain letters — numbers are not allowed.',
+            'last_name.regex' => 'Last name may only contain letters — numbers are not allowed.',
+            'contact_number.regex' => 'Contact number must contain numbers only (11 digits starting with 09).',
+            'emergency_contact_person.regex' => 'Emergency contact person may only contain letters — numbers are not allowed.',
+            'emergency_contact_number.regex' => 'Emergency contact number must contain numbers only (11 digits starting with 09).',
         ];
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'first_name' => trim((string) $this->input('first_name')),
+            'middle_name' => trim((string) $this->input('middle_name')) ?: null,
+            'last_name' => trim((string) $this->input('last_name')),
+            'contact_number' => preg_replace('/\D+/', '', (string) $this->input('contact_number')),
+            'emergency_contact_number' => preg_replace('/\D+/', '', (string) $this->input('emergency_contact_number')),
+            'emergency_contact_person' => trim((string) $this->input('emergency_contact_person')),
+        ]);
     }
 }

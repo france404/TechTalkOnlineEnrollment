@@ -46,6 +46,7 @@
                     ['user', 'Gender', $enrollment->user->profile?->gender ? ucfirst($enrollment->user->profile->gender) : '—'],
                     ['heart', 'Civil Status', $enrollment->user->profile?->civil_status ? ucfirst($enrollment->user->profile->civil_status) : '—'],
                     ['briefcase', 'Occupation', $enrollment->user->profile?->occupation ?? '—'],
+                    ['cpu', 'Technician Knowledge', \App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS[$enrollment->user->profile?->technician_knowledge ?? ''] ?? '—'],
                     ['wrench', 'Repair Experience', $enrollment->user->profile?->previous_repair_experience ? ucfirst($enrollment->user->profile->previous_repair_experience) : '—'],
                     ['siren', 'Emergency Contact', ($enrollment->user->profile?->emergency_contact_person ?? '—').(! empty($enrollment->user->profile?->emergency_contact_number) ? ' · '.$enrollment->user->profile->emergency_contact_number : '')],
                     ['graduation-cap', 'Program', $enrollment->program->title],

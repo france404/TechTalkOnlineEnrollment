@@ -63,7 +63,7 @@ class LoginController extends Controller
 
         $this->loginCaptcha->forget($request);
 
-        if (! $this->loginOtpService->isEnabled()) {
+        if (! $this->loginOtpService->isEnabled() || $this->loginOtpService->shouldBypass($user)) {
             $request->session()->regenerate();
 
             app(ActivityLogger::class)->log($user, 'login', "User {$user->email} signed in.");

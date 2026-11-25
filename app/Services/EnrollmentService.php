@@ -94,6 +94,7 @@ class EnrollmentService
                     'emergency_contact_number' => $data['emergency_contact_number'],
                     'occupation' => $data['occupation'] ?? null,
                     'previous_repair_experience' => $data['previous_repair_experience'] ?? null,
+                    'technician_knowledge' => $data['technician_knowledge'] ?? null,
                 ]
             );
 

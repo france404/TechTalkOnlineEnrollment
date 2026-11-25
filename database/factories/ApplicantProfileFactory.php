@@ -29,6 +29,7 @@ class ApplicantProfileFactory extends Factory
             'emergency_contact_number' => '09'.fake()->numerify('#########'),
             'occupation' => fake()->optional()->jobTitle(),
             'previous_repair_experience' => 'none',
+            'technician_knowledge' => fake()->randomElement(array_keys(ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS)),
         ];
     }
 }

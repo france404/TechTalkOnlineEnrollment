@@ -89,6 +89,7 @@
                         @endif
                         @foreach ([
                             'Enrollment Type' => ($wizard['enrollment_type'] ?? '') === 'early_bird' ? 'Early Bird — PHP '.number_format((float) ($program?->early_bird_fee ?? 0)) : 'Regular — PHP '.number_format((float) ($program?->fee ?? 0)),
+                            'Technician Knowledge' => \App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS[$wizard['technician_knowledge'] ?? ''] ?? '—',
                             'Repair Experience' => match ($wizard['previous_repair_experience'] ?? '') {
                                 'none' => 'None — complete beginner',
                                 'basic' => 'Basic — screen batteries, simple swaps',

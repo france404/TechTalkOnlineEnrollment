@@ -18,6 +18,7 @@
                         placeholder="Juan"
                         required
                         autocomplete="given-name"
+                        filter="letters"
                     />
                     <x-ui.input
                         label="Last Name"
@@ -26,6 +27,7 @@
                         placeholder="Dela Cruz"
                         required
                         autocomplete="family-name"
+                        filter="letters"
                     />
                 </div>
 
@@ -36,6 +38,7 @@
                         :value="old('middle_name')"
                         placeholder="Reyes"
                         autocomplete="additional-name"
+                        filter="letters"
                     />
                     <x-ui.select
                         label="Suffix (Optional)"
@@ -54,39 +57,29 @@
                     placeholder="you@example.com"
                     required
                     autocomplete="email"
-                    hint="This will be your login username and must be unique."
+                    hint="This will be your login username and must be unique. A temporary password will be sent here."
                 />
 
                 <x-ui.input
                     label="Contact Number"
                     name="contact_number"
                     :value="old('contact_number')"
-                    placeholder="09XX XXX XXXX"
+                    placeholder="09XXXXXXXXX"
                     required
                     autocomplete="tel"
-                    hint="Use your active mobile number."
+                    inputmode="numeric"
+                    maxlength="11"
+                    filter="digits"
+                    pattern="09[0-9]{9}"
+                    hint="Numbers only — use your active 11-digit mobile number (09XXXXXXXXX)."
                 />
 
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <x-ui.password
-                        label="Password"
-                        name="password"
-                        placeholder="Create a strong password"
-                        required
-                        autocomplete="new-password"
-                    />
-                    <x-ui.password
-                        label="Confirm Password"
-                        name="password_confirmation"
-                        placeholder="Repeat your password"
-                        required
-                        autocomplete="new-password"
-                    />
+                <div class="rounded-xl border border-tech-border bg-void/50 px-4 py-3.5">
+                    <p class="flex items-start gap-3 text-xs leading-relaxed text-mist">
+                        <x-icon name="mail" class="mt-0.5 h-4 w-4 shrink-0 text-mint" />
+                        After you create your account, we will email a temporary password to your Gmail. Sign in with it, then set your own password before using the portal.
+                    </p>
                 </div>
-
-                <p class="text-xs text-mist/70">
-                    Password must contain at least 8 characters with uppercase, lowercase, and numbers.
-                </p>
 
                 <button type="submit" class="btn-primary w-full !py-3.5 tracking-wide">
                     <x-icon name="user-plus" class="h-4.5 w-4.5" />
