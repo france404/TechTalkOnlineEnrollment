@@ -44,7 +44,7 @@
                     <h3 class="mt-3 font-display text-2xl font-bold uppercase text-starlight">Before You Message</h3>
                     <div class="mt-6 space-y-6">
                         @foreach ([
-                            ['How do I enroll?', 'Create an account, complete the 5-step online application, upload your payment proof, and wait for verification within 1-2 business days.'],
+                            ['How do I enroll?', 'Create an account, complete the 4-step online application, upload your payment proof, and wait for verification within 1-2 business days.'],
                             ['What payment methods do you accept?', 'GCash, Maya, and bank transfers (BDO / BPI). Full channel details are shown during the payment step.'],
                             ['Do you offer early bird pricing?', 'Yes — a discounted early bird rate is available for a limited number of slots before the deadline.'],
                             ['Where are classes held?', 'At our training facility — see the address above. Schedule details for each batch are on the Training page.'],

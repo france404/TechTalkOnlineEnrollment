@@ -31,7 +31,7 @@ class LoginOtpService
 
     /**
      * Local default admin skips OTP so the seeded account stays usable
-     * when the shared noreply inbox / mail log is hard to reach.
+     * when the shared inbox / mail log is hard to reach.
      */
     public function shouldBypass(User $user): bool
     {
@@ -78,7 +78,7 @@ class LoginOtpService
 
     /**
      * On local/tunnel, keep the default admin OTP in the Laravel log
-     * so login still works when the shared noreply inbox is unavailable.
+     * so login still works when the shared inbox is unavailable.
      */
     public function deliversCodeInLog(User $user): bool
     {

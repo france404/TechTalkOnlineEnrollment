@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TrainingBatch extends Model
 {
@@ -67,6 +68,11 @@ class TrainingBatch extends Model
     public function approvedEnrollments(): HasMany
     {
         return $this->enrollments()->where('status', Enrollment::STATUS_APPROVED);
+    }
+
+    public function certificateBatch(): HasOne
+    {
+        return $this->hasOne(CertificateBatch::class);
     }
 
     public function enrolledCount(): int

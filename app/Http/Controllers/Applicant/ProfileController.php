@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PasswordChangeRequest;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\TrainingBatch;
 use App\Models\TrainingProgram;
 use App\Models\UploadedFile;
 use App\Models\User;
@@ -74,7 +75,10 @@ class ProfileController extends Controller
             'programs' => TrainingProgram::active()
                 ->with([
                     'modules',
-                    'batches' => fn ($query) => $query->withCount('approvedEnrollments'),
+                    'batches' => fn ($query) => $query
+                        ->whereIn('status', [TrainingBatch::STATUS_UPCOMING, TrainingBatch::STATUS_ONGOING])
+                        ->withCount('approvedEnrollments')
+                        ->orderBy('start_date'),
                 ])
                 ->withCount('slotConsumingEnrollments')
                 ->orderByDesc('is_featured')

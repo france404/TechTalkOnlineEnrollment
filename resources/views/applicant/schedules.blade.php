@@ -69,7 +69,7 @@
             </a>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="tech-table min-w-[680px]">
                 <thead>
                     <tr>

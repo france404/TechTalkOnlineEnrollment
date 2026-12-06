@@ -23,6 +23,18 @@ class PaymentStatusChanged extends Notification implements ShouldQueue
     }
 
     /**
+     * Keep the in-app badge up to date even when the queue worker is not running.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array
@@ -32,6 +44,8 @@ class PaymentStatusChanged extends Notification implements ShouldQueue
             'payment_reference' => $this->payment->reference_number,
             'enrollment_reference' => $this->payment->enrollment->reference_number,
             'status' => $this->payment->status,
+            'title' => 'Payment '.$this->payment->statusLabel(),
+            'icon' => 'credit-card',
             'message' => $this->message(),
             'url' => route('applicant.enrollments.show', $this->payment->enrollment),
         ];

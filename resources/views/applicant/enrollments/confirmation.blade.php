@@ -19,6 +19,30 @@
                     <span class="tech-label block text-mint">Reference Number</span>
                     <span class="font-tech mt-1.5 block text-2xl font-bold tracking-[0.2em] text-starlight">{{ $enrollment->reference_number }}</span>
                 </p>
+
+                @php($facebookUrl = setting('facebook_url'))
+                @if (filled($facebookUrl))
+                    <div class="mx-auto mt-6 max-w-xl rounded-xl border border-cyan-glow/30 bg-cyan-glow/5 px-5 py-5 text-left">
+                        <div class="flex items-start gap-4">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-cyan-glow/40 bg-cyan-glow/10">
+                                <x-icon name="facebook" class="h-5 w-5 text-cyan-glow" />
+                            </span>
+                            <div class="min-w-0">
+                                <p class="tech-label text-cyan-glow">Faster Review</p>
+                                <p class="mt-2 text-sm leading-relaxed text-mist">
+                                    For faster review, message us on Facebook, then send your enrollment confirmation documents in Facebook Messenger.
+                                    Just download it at the bottom of your application.
+                                </p>
+                                <a href="{{ $facebookUrl }}" target="_blank" rel="noopener"
+                                   class="btn-outline mt-4 inline-flex !px-4 !py-2 !text-xs">
+                                    <x-icon name="facebook" class="h-4 w-4" />
+                                    MESSAGE US ON FACEBOOK
+                                    <x-icon name="external-link" class="h-3.5 w-3.5" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -62,7 +86,7 @@
             <h3 class="tech-label text-cyan-glow">What Happens Next?</h3>
             <ol class="mt-6 space-y-5">
                 @foreach ([
-                    'The admissions team reviews your application and documents within 1-2 business days.',
+                    'The admissions team reviews your application and payment within 1-2 business days.',
                     'Your payment is verified against the official TechTalk payment channels.',
                     'You receive a notification once your enrollment is approved and your slot is reserved.',
                     'Report to your assigned training batch on the scheduled start date.',
@@ -81,9 +105,9 @@
                 <x-icon name="file-text" class="h-4.5 w-4.5" />
                 TRACK MY APPLICATION
             </a>
-            <a href="{{ route('applicant.enrollments.confirmation.print', $enrollment) }}" target="_blank" class="btn-outline">
-                <x-icon name="printer" class="h-4.5 w-4.5" />
-                PRINT CONFIRMATION
+            <a href="{{ route('applicant.enrollments.confirmation.print', $enrollment) }}" class="btn-outline">
+                <x-icon name="download" class="h-4.5 w-4.5" />
+                DOWNLOAD CONFIRMATION PDF
             </a>
             <a href="{{ route('applicant.dashboard') }}" class="btn-ghost">
                 <x-icon name="layout-dashboard" class="h-4.5 w-4.5" />

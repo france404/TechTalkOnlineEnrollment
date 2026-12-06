@@ -2,12 +2,12 @@
     {{-- Stat cards --}}
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['users', 'Total Applicants', number_format($stats['total_applicants']), 'text-starlight', 'border-tech-border'],
-            ['file-text', 'Total Enrollments', number_format($stats['total_enrollments']), 'text-cyan-glow', 'border-cyan-glow/30'],
-            ['loader', 'Pending Review', number_format($stats['pending']), 'text-amber-400', 'border-amber-500/30'],
-            ['check-circle-2', 'Approved', number_format($stats['approved']), 'text-mint', 'border-mint/30'],
-        ] as [$icon, $label, $value, $textColor, $borderColor])
-            <div class="neon-card rounded-2xl p-6">
+            ['users', 'Total Applicants', number_format($stats['total_applicants']), 'text-starlight', 'border-tech-border', route('admin.applicants.index')],
+            ['file-text', 'Total Enrollments', number_format($stats['total_enrollments']), 'text-cyan-glow', 'border-cyan-glow/30', route('admin.enrollments.index')],
+            ['loader', 'Pending Review', number_format($stats['pending']), 'text-amber-400', 'border-amber-500/30', route('admin.enrollments.index', ['status' => 'pending,under_review'])],
+            ['check-circle-2', 'Approved', number_format($stats['approved']), 'text-mint', 'border-mint/30', route('admin.enrollments.index', ['status' => 'approved'])],
+        ] as [$icon, $label, $value, $textColor, $borderColor, $href])
+            <a href="{{ $href }}" class="neon-card block rounded-2xl p-6 transition-all hover:border-mint/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint/50">
                 <div class="flex items-center justify-between">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg border {{ $borderColor }} bg-void">
                         <x-icon :name="$icon" class="h-5 w-5 {{ $textColor }}" />
@@ -15,24 +15,24 @@
                 </div>
                 <p class="mt-4 font-display text-3xl font-bold {{ $textColor }}">{{ $value }}</p>
                 <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-mist">{{ $label }}</p>
-            </div>
+            </a>
         @endforeach
     </section>
 
     <section class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['wallet', 'Verified Revenue', 'PHP '.number_format($stats['total_revenue'], 2), 'text-mint'],
-            ['badge-check', 'Verified Payments', number_format($stats['verified_payments']), 'text-lime-pop'],
-            ['users', 'Available Slots', number_format($stats['available_slots']), 'text-cyan-glow'],
-            ['x-circle', 'Rejected', number_format($stats['rejected']), 'text-red-400'],
-        ] as [$icon, $label, $value, $textColor])
-            <div class="rounded-2xl border border-tech-border bg-carbon/50 p-6">
+            ['wallet', 'Verified Revenue', 'PHP '.number_format($stats['total_revenue'], 2), 'text-mint', route('admin.payments.index', ['status' => 'verified'])],
+            ['badge-check', 'Verified Payments', number_format($stats['verified_payments']), 'text-lime-pop', route('admin.payments.index', ['status' => 'verified'])],
+            ['users', 'Available Slots', number_format($stats['available_slots']), 'text-cyan-glow', route('admin.batches.index')],
+            ['x-circle', 'Rejected', number_format($stats['rejected']), 'text-red-400', route('admin.enrollments.index', ['status' => 'rejected'])],
+        ] as [$icon, $label, $value, $textColor, $href])
+            <a href="{{ $href }}" class="block rounded-2xl border border-tech-border bg-carbon/50 p-6 transition-all hover:border-mint/40 hover:bg-carbon/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint/50">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-wider text-mist">{{ $label }}</p>
                     <x-icon :name="$icon" class="h-4.5 w-4.5 {{ $textColor }}" />
                 </div>
                 <p class="mt-3 font-display text-2xl font-bold {{ $textColor }}">{{ $value }}</p>
-            </div>
+            </a>
         @endforeach
     </section>
 

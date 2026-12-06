@@ -139,9 +139,34 @@
 
     .tech-label {
         font-family: var(--font-tech);
-        font-size: 0.7rem;
-        letter-spacing: 0.22em;
+        font-size: 0.65rem;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
+    }
+
+    @media (min-width: 640px) {
+        .tech-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.22em;
+        }
+    }
+
+    .form-actions {
+        @apply mt-8 flex flex-col-reverse gap-3 border-t border-tech-border pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-7;
+    }
+
+    .form-actions > .btn-primary,
+    .form-actions > .btn-outline,
+    .form-actions > .btn-ghost,
+    .form-actions > a.btn-primary,
+    .form-actions > a.btn-outline,
+    .form-actions > a.btn-ghost {
+        @apply w-full sm:w-auto;
+    }
+
+    .table-scroll {
+        @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0;
+        -webkit-overflow-scrolling: touch;
     }
 
     .glow-text {
@@ -157,9 +182,10 @@
 
     /* ---- Buttons ---- */
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold text-void transition-all duration-300;
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-center text-sm font-semibold text-void transition-all duration-300 sm:px-6 sm:py-3 sm:text-base;
         background: linear-gradient(92deg, #5FFFA1, #B7F500);
         box-shadow: 0 0 22px rgba(95, 255, 161, 0.28);
+        touch-action: manipulation;
     }
 
     .btn-primary:hover {
@@ -174,10 +200,11 @@
     }
 
     .btn-outline {
-        @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-all duration-300;
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-center text-sm font-semibold transition-all duration-300 sm:px-6 sm:py-3 sm:text-base;
         color: var(--color-mint);
         border: 1px solid rgba(95, 255, 161, 0.4);
         background: rgba(95, 255, 161, 0.04);
+        touch-action: manipulation;
     }
 
     .btn-outline:hover {
@@ -187,9 +214,10 @@
     }
 
     .btn-ghost {
-        @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-all duration-300;
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-center text-sm font-semibold transition-all duration-300 sm:px-6 sm:py-3 sm:text-base;
         color: var(--color-mist);
         border: 1px solid var(--color-tech-border);
+        touch-action: manipulation;
     }
 
     .btn-ghost:hover {
@@ -223,6 +251,24 @@
         color: #F4F7FF;
     }
 
+    input[type='date'].form-input,
+    input[type='time'].form-input,
+    input[type='datetime-local'].form-input,
+    input[type='month'].form-input,
+    input[type='week'].form-input {
+        color-scheme: dark;
+    }
+
+    .form-input::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: invert(1);
+        opacity: 0.9;
+    }
+
+    .form-input::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+
     /* ---- Tables ---- */
     .tech-table {
         @apply w-full text-left text-sm;
@@ -251,7 +297,7 @@
 
     /* ---- Status badges ---- */
     .badge {
-        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+        @apply inline-flex max-w-full shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold sm:gap-1.5 sm:px-3 sm:text-xs;
     }
 
     /* ---- Navigation ---- */

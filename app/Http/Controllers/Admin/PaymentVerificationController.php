@@ -74,7 +74,7 @@ class PaymentVerificationController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $query = Payment::with(['enrollment.user', 'enrollment.program', 'uploadedFile', 'paymentChannel']);
+        $query = Payment::with(['enrollment.user', 'enrollment.program', 'uploadedFile', 'paymentChannel', 'verifier']);
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);

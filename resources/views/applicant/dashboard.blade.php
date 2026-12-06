@@ -1,15 +1,15 @@
 <x-layouts.portal :pageTitle="'Dashboard'">
     {{-- Email verification reminder --}}
     @if (! auth()->user()->hasVerifiedEmail())
-        <section class="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-start gap-3">
+        <section class="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="flex min-w-0 items-start gap-3">
                 <x-icon name="mail-warning" class="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
                 <p class="text-sm leading-relaxed text-starlight">
                     <span class="font-semibold">Verify your email address.</span>
                     <span class="text-mist">Secure your account and enrollment updates — check your inbox for the verification link.</span>
                 </p>
             </div>
-            <a href="{{ route('verification.notice') }}" class="btn-outline shrink-0 !border-amber-500/40 !px-5 !py-2.5 !text-sm !text-amber-400 hover:!border-amber-400">
+            <a href="{{ route('verification.notice') }}" class="btn-outline w-full shrink-0 !border-amber-500/40 !px-5 !py-2.5 !text-sm !text-amber-400 hover:!border-amber-400 sm:w-auto">
                 VERIFY NOW
                 <x-icon name="arrow-right" class="h-4 w-4" />
             </a>
@@ -17,12 +17,12 @@
     @endif
 
     {{-- Welcome banner --}}
-    <section class="relative overflow-hidden rounded-2xl border border-tech-border bg-abyss tech-grid px-8 py-8">
+    <section class="relative overflow-hidden rounded-2xl border border-tech-border bg-abyss tech-grid px-4 py-6 sm:px-8 sm:py-8">
         <div class="circuit-bg pointer-events-none absolute inset-0"></div>
-        <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            <div class="min-w-0">
                 <p class="tech-label text-cyan-glow">Welcome back</p>
-                <h2 class="display-heading mt-2 text-3xl sm:text-4xl">
+                <h2 class="display-heading mt-2 text-2xl sm:text-4xl">
                     Hey, <span class="gradient-text glow-text">{{ auth()->user()->first_name }}</span>
                 </h2>
                 <p class="mt-3 max-w-xl text-sm text-mist">
@@ -33,7 +33,7 @@
                     @endif
                 </p>
             </div>
-            <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary shrink-0">
+            <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary w-full shrink-0 sm:w-auto">
                 <x-icon name="zap" class="h-4.5 w-4.5" />
                 {{ $activeEnrollment ? 'NEW ENROLLMENT' : 'START ENROLLMENT' }}
             </a>
@@ -41,14 +41,13 @@
     </section>
 
     {{-- Stat cards --}}
-    <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ([
-            ['file-text', 'Total Applications', $stats['total'], 'text-starlight', 'border-tech-border'],
             ['loader', 'Pending Review', $stats['pending'], 'text-amber-400', 'border-amber-500/30'],
             ['check-circle-2', 'Approved', $stats['approved'], 'text-mint', 'border-mint/30'],
             ['wallet', 'Awaiting Payment', $stats['unpaid'] + $stats['awaiting_payment_verification'], 'text-cyan-glow', 'border-cyan-glow/30'],
         ] as [$icon, $label, $value, $textColor, $borderColor])
-            <div class="neon-card rounded-2xl p-6">
+            <div class="neon-card rounded-2xl p-4 sm:p-6">
                 <div class="flex items-center justify-between">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg border {{ $borderColor }} bg-void">
                         <x-icon :name="$icon" class="h-5 w-5 {{ $textColor }}" />
@@ -62,15 +61,15 @@
 
     {{-- Active enrollment tracker --}}
     @if ($activeEnrollment)
-        <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-8">
+        <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-4 sm:p-8">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+                <div class="min-w-0">
                     <p class="tech-label text-cyan-glow">Active Application</p>
-                    <h3 class="mt-2 font-display text-xl font-bold text-starlight">
+                    <h3 class="mt-2 font-display text-lg font-bold text-starlight sm:text-xl">
                         {{ $activeEnrollment->program->title }}
                     </h3>
                     <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mist">
-                        <span class="font-tech tracking-wider text-mint">{{ $activeEnrollment->reference_number }}</span>
+                        <span class="break-all font-tech tracking-wider text-mint">{{ $activeEnrollment->reference_number }}</span>
                         <span class="inline-flex items-center gap-1">
                             <x-icon name="calendar" class="h-3.5 w-3.5" />
                             {{ $activeEnrollment->submitted_at?->format('M j, Y') ?? 'Not submitted' }}
@@ -78,10 +77,10 @@
                         <span>{{ ucfirst(str_replace('_', ' ', $activeEnrollment->enrollment_type)) }} · PHP {{ number_format((float) $activeEnrollment->fee_amount) }}</span>
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <x-status-badge :status="$activeEnrollment->status" />
                     <x-payment-badge :status="$activeEnrollment->payment_status" />
-                    <a href="{{ route('applicant.enrollments.show', $activeEnrollment) }}" class="btn-outline !px-5 !py-2.5 !text-sm">
+                    <a href="{{ route('applicant.enrollments.show', $activeEnrollment) }}" class="btn-outline w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                         VIEW DETAILS
                         <x-icon name="arrow-right" class="h-4 w-4" />
                     </a>
@@ -124,7 +123,7 @@
                     <x-icon name="arrow-right" class="h-3.5 w-3.5" />
                 </a>
             </div>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="tech-table min-w-[560px]">
                     <thead>
                         <tr>

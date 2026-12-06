@@ -19,15 +19,9 @@ class EnrollmentWizard
     public const STEPS = [
         1 => 'Personal Information',
         2 => 'Training Information',
-        3 => 'Document Requirements',
-        4 => 'Payment Information',
-        5 => 'Review & Submit',
+        3 => 'Payment Information',
+        4 => 'Review & Submit',
     ];
-
-    /**
-     * @var list<string>
-     */
-    private const DOCUMENT_TYPES = ['picture_2x2', 'valid_id', 'supporting_document'];
 
     public function hasStep(int $step): bool
     {
@@ -73,9 +67,8 @@ class EnrollmentWizard
     {
         return match ($step) {
             1 => isset($data['first_name'], $data['last_name'], $data['complete_address'], $data['region']),
-            2 => isset($data['training_program_id'], $data['enrollment_type']),
-            3 => isset($data['documents']['picture_2x2'], $data['documents']['valid_id']),
-            4 => isset($data['payment_method'], $data['payment_proof']['temp_path']),
+            2 => isset($data['training_program_id'], $data['enrollment_type'], $data['training_location_id']),
+            3 => isset($data['payment_method'], $data['payment_proof']['temp_path']),
             default => true,
         };
     }
@@ -85,13 +78,13 @@ class EnrollmentWizard
      */
     public function firstIncompleteStep(array $data): int
     {
-        foreach ([1, 2, 3, 4] as $step) {
+        foreach ([1, 2, 3] as $step) {
             if (! $this->stepCompleted($data, $step)) {
                 return $step;
             }
         }
 
-        return 5;
+        return 4;
     }
 
     /**
@@ -100,7 +93,7 @@ class EnrollmentWizard
     public function availablePrograms(): Collection
     {
         return TrainingProgram::active()
-            ->withCount('slotConsumingEnrollments')
+            ->withCount(['slotConsumingEnrollments', 'earlyBirdConsumingEnrollments'])
             ->orderByDesc('is_featured')
             ->get();
     }
@@ -139,32 +132,7 @@ class EnrollmentWizard
     }
 
     /**
-     * Persist step 3 uploads in temp storage, replacing older temp files.
-     */
-    public function storeDocuments(Request $request): void
-    {
-        $documents = $this->data($request)['documents'] ?? [];
-
-        foreach (self::DOCUMENT_TYPES as $type) {
-            $file = $request->file($type);
-
-            if (! $file instanceof UploadedFile) {
-                continue;
-            }
-
-            $documents[$type] = $this->storeTempFile(
-                $request->session()->getId(),
-                $file,
-                $type,
-                is_array($documents[$type] ?? null) ? ($documents[$type]['temp_path'] ?? null) : null,
-            );
-        }
-
-        $request->session()->put(self::SESSION_KEY.'.documents', $documents);
-    }
-
-    /**
-     * Persist the step 4 payment proof in temp storage.
+     * Persist the step 3 payment proof in temp storage.
      */
     public function storePaymentProof(Request $request): void
     {

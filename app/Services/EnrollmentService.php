@@ -70,6 +70,7 @@ class EnrollmentService
                 'user_id' => $user->id,
                 'training_program_id' => $program->id,
                 'training_batch_id' => $data['training_batch_id'] ?? null,
+                'training_location_id' => $data['training_location_id'] ?? null,
                 'reference_number' => $this->generateReferenceNumber(),
                 'enrollment_type' => $data['enrollment_type'],
                 'status' => Enrollment::STATUS_PENDING,
@@ -90,8 +91,8 @@ class EnrollmentService
                     'civil_status' => $data['civil_status'],
                     'complete_address' => $data['complete_address'],
                     'region' => $data['region'],
-                    'emergency_contact_person' => $data['emergency_contact_person'],
-                    'emergency_contact_number' => $data['emergency_contact_number'],
+                    'emergency_contact_person' => $data['emergency_contact_person'] ?? null,
+                    'emergency_contact_number' => $data['emergency_contact_number'] ?? null,
                     'occupation' => $data['occupation'] ?? null,
                     'previous_repair_experience' => $data['previous_repair_experience'] ?? null,
                     'technician_knowledge' => $data['technician_knowledge'] ?? null,
@@ -117,7 +118,7 @@ class EnrollmentService
             $enrollment
         );
 
-        return $enrollment->load(['program', 'batch', 'requirements']);
+        return $enrollment->load(['program', 'batch', 'location', 'requirements']);
     }
 
     /**

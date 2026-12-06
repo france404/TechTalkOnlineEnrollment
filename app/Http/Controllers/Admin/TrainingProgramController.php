@@ -19,8 +19,6 @@ class TrainingProgramController extends Controller
             'enrollments',
             'batches',
             'modules',
-            'slotConsumingEnrollments',
-            'earlyBirdConsumingEnrollments',
         ])
             ->orderByDesc('is_featured')
             ->orderBy('title')

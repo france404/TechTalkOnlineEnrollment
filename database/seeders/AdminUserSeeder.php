@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class AdminUserSeeder extends Seeder
 {
-    public const EMAIL = 'noreply.techtalkgadgetsrepair@gmail.com';
+    public const EMAIL = 'techtalkofficial2026@gmail.com';
 
     public const PASSWORD = 'Admin@123';
 
@@ -20,6 +20,7 @@ class AdminUserSeeder extends Seeder
             ->whereIn('email', [
                 'admin@techtalk.com',
                 'dev.admin@techtalk.local',
+                'noreply.techtalkgadgetsrepair@gmail.com',
             ])
             ->update(['email' => self::EMAIL]);
 

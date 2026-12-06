@@ -41,8 +41,6 @@ class ProgramRequest extends FormRequest
             'hero_badge' => ['nullable', 'string', 'max:100'],
             'fee' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'early_bird_fee' => ['required', 'numeric', 'min:0', 'max:1000000', 'lte:fee'],
-            'max_slots' => ['required', 'integer', 'min:1', 'max:1000'],
-            'early_bird_slots' => ['required', 'integer', 'min:0', 'max:1000', 'lte:max_slots'],
             'enrollment_deadline' => ['nullable', 'date'],
             'early_bird_deadline' => ['nullable', 'date'],
             'is_enrollment_open' => ['boolean'],
@@ -59,12 +57,12 @@ class ProgramRequest extends FormRequest
     {
         return [
             'early_bird_fee.lte' => 'The early bird fee must not exceed the regular fee.',
-            'early_bird_slots.lte' => 'Early bird slots must not exceed the maximum slots.',
         ];
     }
 
     /**
      * Program attributes for create and update, excluding the image upload.
+     * Slot capacity is managed on training batches, not on the program.
      *
      * @return array<string, mixed>
      */
@@ -79,8 +77,6 @@ class ProgramRequest extends FormRequest
             'hero_badge' => $this->string('hero_badge')->value() ?: null,
             'fee' => $this->float('fee'),
             'early_bird_fee' => $this->float('early_bird_fee'),
-            'max_slots' => (int) $this->integer('max_slots'),
-            'early_bird_slots' => (int) $this->integer('early_bird_slots'),
             'enrollment_deadline' => $this->date('enrollment_deadline'),
             'early_bird_deadline' => $this->date('early_bird_deadline'),
             'is_enrollment_open' => $this->boolean('is_enrollment_open'),

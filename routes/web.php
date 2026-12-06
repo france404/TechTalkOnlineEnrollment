@@ -4,9 +4,11 @@ use App\Http\Controllers\Admin\AchievementController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ApplicantController;
+use App\Http\Controllers\Admin\CertificateBatchController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EnrolledStudentController;
 use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\QrCodeController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Admin\TrainingBatchController;
 use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\TrainingProgramController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Applicant\CertificateController;
 use App\Http\Controllers\Applicant\DashboardController;
 use App\Http\Controllers\Applicant\EnrollmentController;
 use App\Http\Controllers\Applicant\EnrollmentWizardController;
@@ -60,9 +63,12 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email');
-    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 });
+
+// Keep reset links usable even when a session is still active (email clients
+// often open the app while the user is already signed in).
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 
 Route::middleware('otp.pending')->group(function (): void {
     Route::get('/login/otp', [LoginOtpController::class, 'show'])->name('login.otp.show');
@@ -127,7 +133,7 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:applicant|a
     Route::get('/my-enrollment', [EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::get('/my-enrollment/{enrollment}', [EnrollmentController::class, 'show'])->name('enrollments.show');
     Route::get('/my-enrollment/{enrollment}/confirmation', [EnrollmentController::class, 'confirmation'])->name('enrollments.confirmation');
-    Route::get('/my-enrollment/{enrollment}/confirmation/print', [EnrollmentController::class, 'printConfirmation'])->name('enrollments.confirmation.print');
+    Route::get('/my-enrollment/{enrollment}/confirmation/pdf', [EnrollmentController::class, 'printConfirmation'])->name('enrollments.confirmation.print');
     Route::post('/my-enrollment/{enrollment}/cancel', [EnrollmentController::class, 'cancel'])->name('enrollments.cancel');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
@@ -136,6 +142,11 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:applicant|a
 
     Route::get('/training-programs', [ProfileController::class, 'programs'])->name('programs');
     Route::get('/schedule', [NotificationController::class, 'schedules'])->name('schedules');
+    Route::get('/certificates', [CertificateController::class, 'index'])->name('certificates');
+    Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])
+        ->whereNumber('certificate')->name('certificates.show');
+    Route::get('/certificates/{certificate}/download', [CertificateController::class, 'download'])
+        ->whereNumber('certificate')->name('certificates.download');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
@@ -154,6 +165,10 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:applicant|a
 */
 Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications');
+    Route::get('/notifications/{id}/read', [AdminNotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read-all');
 
     // Applicants
     Route::get('/applicants', [ApplicantController::class, 'index'])->name('applicants.index');
@@ -221,6 +236,27 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->p
         ->whereNumber('payment')->name('payments.show');
     Route::post('/payments/{payment}/decision', [PaymentVerificationController::class, 'decide'])
         ->whereNumber('payment')->name('payments.decide');
+
+    // Certificates Training
+    Route::get('/certificates', [CertificateBatchController::class, 'index'])->name('certificates.index');
+    Route::get('/certificates/create', [CertificateBatchController::class, 'create'])->name('certificates.create');
+    Route::post('/certificates', [CertificateBatchController::class, 'store'])->name('certificates.store');
+    Route::get('/certificates/{certificateBatch}', [CertificateBatchController::class, 'show'])
+        ->whereNumber('certificateBatch')->name('certificates.show');
+    Route::post('/certificates/{certificateBatch}/generate', [CertificateBatchController::class, 'generate'])
+        ->whereNumber('certificateBatch')->name('certificates.generate');
+    Route::post('/certificates/{certificateBatch}/send-all', [CertificateBatchController::class, 'sendAll'])
+        ->whereNumber('certificateBatch')->name('certificates.send-all');
+    Route::post('/certificates/{certificateBatch}/download-selected', [CertificateBatchController::class, 'downloadSelected'])
+        ->whereNumber('certificateBatch')->name('certificates.download-selected');
+    Route::put('/certificates/{certificateBatch}/certificates/{certificate}', [CertificateBatchController::class, 'updateRecipient'])
+        ->whereNumber('certificateBatch')->whereNumber('certificate')->name('certificates.update-recipient');
+    Route::post('/certificates/{certificateBatch}/certificates/{certificate}/send', [CertificateBatchController::class, 'sendOne'])
+        ->whereNumber('certificateBatch')->whereNumber('certificate')->name('certificates.send-one');
+    Route::get('/certificates/{certificateBatch}/certificates/{certificate}/preview', [CertificateBatchController::class, 'preview'])
+        ->whereNumber('certificateBatch')->whereNumber('certificate')->name('certificates.preview');
+    Route::get('/certificates/{certificateBatch}/certificates/{certificate}/download', [CertificateBatchController::class, 'download'])
+        ->whereNumber('certificateBatch')->whereNumber('certificate')->name('certificates.download');
 
     // Announcements
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');

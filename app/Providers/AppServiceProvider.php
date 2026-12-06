@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Models\Sponsor;
 use App\Models\TrainingProgram;
 use App\Services\EmailOutbox;
+use App\Support\Breadcrumbs;
+use App\Support\SidebarBadges;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -25,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Model::preventLazyLoading(! app()->isProduction());
+
         TrainingProgram::saved(function (): void {
             Cache::forget('techtalk.footer-programs');
         });
@@ -47,6 +52,37 @@ class AppServiceProvider extends ServiceProvider
                     ? Sponsor::query()->ordered()->get()
                     : collect(),
             );
+        });
+
+        View::composer(['components.layouts.admin', 'components.layouts.portal'], function ($view): void {
+            $user = auth()->user();
+
+            if ($user === null) {
+                $view->with([
+                    'unreadCount' => 0,
+                    'pendingPayments' => 0,
+                ]);
+            } else {
+                $user->loadMissing('avatar.uploadedFile');
+
+                $view->with('unreadCount', SidebarBadges::unreadCount($user->id));
+            }
+
+            $data = $view->getData();
+            $existingBreadcrumbs = $data['breadcrumbs'] ?? null;
+
+            if (! is_array($existingBreadcrumbs)) {
+                $pageTitle = $data['pageTitle'] ?? null;
+
+                $view->with(
+                    'breadcrumbs',
+                    Breadcrumbs::forRequest(is_string($pageTitle) ? $pageTitle : null),
+                );
+            }
+        });
+
+        View::composer('components.layouts.admin', function ($view): void {
+            $view->with('pendingPayments', SidebarBadges::pendingPaymentsCount());
         });
     }
 }

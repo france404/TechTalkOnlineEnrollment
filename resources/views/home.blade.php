@@ -397,17 +397,16 @@
             <div class="mx-auto max-w-2xl text-center">
                 <span class="tech-label text-mint">// How to Enroll</span>
                 <h2 class="display-heading mt-4 text-3xl sm:text-4xl lg:text-5xl">
-                    Five Steps to <span class="gradient-text">Certification</span>
+                    Four Steps to <span class="gradient-text">Certification</span>
                 </h2>
             </div>
 
-            <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([
                     ['user-plus', '01', 'Create Account', 'Register your applicant account with your valid email address.'],
                     ['clipboard-list', '02', 'Complete Application', 'Fill out the online enrollment wizard with your personal and training details.'],
-                    ['file-check-2', '03', 'Upload Requirements', 'Submit your 2x2 picture, valid ID, and supporting documents.'],
-                    ['credit-card', '04', 'Submit Payment', 'Pay the training fee and upload your proof of payment for verification.'],
-                    ['badge-check', '05', 'Get Approved', 'Once verified, your enrollment is confirmed and your slot is reserved.'],
+                    ['credit-card', '03', 'Submit Payment', 'Pay the training fee and upload your proof of payment for verification.'],
+                    ['badge-check', '04', 'Get Approved', 'Once verified, your enrollment is confirmed and your slot is reserved.'],
                 ] as [$stepIcon, $stepNumber, $stepTitle, $stepDescription])
                     <div class="neon-card group relative rounded-2xl p-6">
                         <span class="font-display absolute right-5 top-4 text-4xl font-bold text-tech-border transition-colors duration-300 group-hover:text-mint/30">{{ $stepNumber }}</span>

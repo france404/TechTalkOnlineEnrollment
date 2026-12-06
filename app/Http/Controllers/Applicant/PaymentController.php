@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentSubmissionRequest;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\NewPaymentSubmitted;
 use App\Services\PaymentService;
@@ -32,12 +33,15 @@ class PaymentController extends Controller
     {
         $this->authorize('pay', $enrollment);
 
-        if (in_array($enrollment->payment_status, [Enrollment::PAYMENT_VERIFIED, Enrollment::PAYMENT_PENDING_VERIFICATION], true)) {
-            return view('applicant.payments-already-submitted', ['enrollment' => $enrollment->load('program')]);
+        $enrollment->load(['program', 'payments']);
+
+        if (! $enrollment->canSubmitPayment()) {
+            return view('applicant.payments-already-submitted', ['enrollment' => $enrollment]);
         }
 
         return view('applicant.payment-form', [
-            'enrollment' => $enrollment->load('program'),
+            'enrollment' => $enrollment,
+            'amountOptions' => Payment::amountOptionsForEnrollment($enrollment),
             'settings' => app(Settings::class),
         ]);
     }

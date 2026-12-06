@@ -10,6 +10,7 @@ use App\Models\TrainingProgram;
 use App\Notifications\EnrollmentStatusChanged;
 use App\Services\ActivityLogger;
 use App\Services\SlotManager;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,11 +21,9 @@ class EnrollmentController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Enrollment::with(['user', 'program', 'batch', 'payments']);
+        $query = Enrollment::with(['user', 'program', 'batch']);
 
-        if ($status = $request->query('status')) {
-            $query->where('status', $status);
-        }
+        $this->applyStatusFilter($query, $request->query('status'));
 
         if ($paymentStatus = $request->query('payment_status')) {
             $query->where('payment_status', $paymentStatus);
@@ -149,9 +148,7 @@ class EnrollmentController extends Controller
     {
         $query = Enrollment::with(['user', 'program', 'batch']);
 
-        if ($status = $request->query('status')) {
-            $query->where('status', $status);
-        }
+        $this->applyStatusFilter($query, $request->query('status'));
 
         if ($from = $request->query('from')) {
             $query->whereDate('created_at', '>=', Carbon::parse($from));
@@ -188,5 +185,34 @@ class EnrollmentController extends Controller
 
             fclose($out);
         }, 'techtalk-enrollments-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * @param  Builder<Enrollment>  $query
+     */
+    private function applyStatusFilter($query, mixed $status): void
+    {
+        if ($status === null || $status === '') {
+            return;
+        }
+
+        $statuses = is_array($status)
+            ? $status
+            : array_map('trim', explode(',', (string) $status));
+
+        $statuses = array_values(array_intersect(
+            array_filter($statuses, fn ($value): bool => is_string($value) && $value !== ''),
+            Enrollment::STATUSES
+        ));
+
+        if (count($statuses) === 1) {
+            $query->where('status', $statuses[0]);
+
+            return;
+        }
+
+        if (count($statuses) > 1) {
+            $query->whereIn('status', $statuses);
+        }
     }
 }

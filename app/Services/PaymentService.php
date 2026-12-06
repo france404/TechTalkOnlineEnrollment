@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\PaymentChannel;
 use App\Models\UploadedFile as StoredFile;
 use App\Models\User;
+use App\Support\SidebarBadges;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -40,8 +41,18 @@ class PaymentService
                 throw new \RuntimeException('This enrollment application is no longer active.');
             }
 
-            if (in_array($enrollment->payment_status, [Enrollment::PAYMENT_VERIFIED, Enrollment::PAYMENT_PENDING_VERIFICATION], true)) {
-                throw new \RuntimeException('A payment for this enrollment has already been submitted and is awaiting verification.');
+            $remaining = $enrollment->remainingPayableAmount();
+
+            if ($remaining <= 0.009) {
+                throw new \RuntimeException('This enrollment is already fully covered by verified or pending payments.');
+            }
+
+            $amount = round((float) $data['amount'], 2);
+
+            if ($amount - $remaining > 0.009) {
+                throw new \RuntimeException(
+                    'Payment amount exceeds the remaining balance of PHP '.number_format($remaining, 2).'.'
+                );
             }
 
             $channel = $this->resolvePaymentChannel((string) $data['payment_method']);
@@ -52,8 +63,10 @@ class PaymentService
                 'payment_method' => $data['payment_method'],
                 'payment_channel_id' => $channel?->id,
                 'payer_name' => $data['payer_name'],
-                'payer_reference' => $data['payer_reference'] ?? null,
-                'amount' => $data['amount'],
+                'payer_reference' => Payment::normalizePayerReference(
+                    isset($data['payer_reference']) ? (string) $data['payer_reference'] : null
+                ),
+                'amount' => $amount,
                 'status' => Payment::STATUS_PENDING_VERIFICATION,
                 'remarks' => $data['remarks'] ?? null,
             ]);
@@ -62,7 +75,7 @@ class PaymentService
                 $this->attachProof($payment, $proof);
             }
 
-            $enrollment->update(['payment_status' => Enrollment::PAYMENT_PENDING_VERIFICATION]);
+            $enrollment->syncPaymentStatusFromPayments();
 
             return $payment;
         });
@@ -74,6 +87,8 @@ class PaymentService
             ['payment_id' => $payment->id, 'amount' => $payment->amount],
             $payment
         );
+
+        SidebarBadges::forgetPendingPaymentsCount();
 
         return $payment->load(['enrollment.user']);
     }
@@ -133,6 +148,8 @@ class PaymentService
             'payment_id' => $payment->id,
             'enrollment_id' => $payment->enrollment_id,
         ], $payment);
+
+        SidebarBadges::forgetPendingPaymentsCount();
 
         return $payment;
     }

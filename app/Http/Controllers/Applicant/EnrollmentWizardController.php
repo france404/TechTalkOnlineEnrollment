@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EnrollmentStepFourRequest;
 use App\Http\Requests\EnrollmentStepOneRequest;
-use App\Http\Requests\EnrollmentStepThreeRequest;
 use App\Http\Requests\EnrollmentStepTwoRequest;
 use App\Http\Requests\EnrollmentSubmitRequest;
 use App\Models\Enrollment;
+use App\Models\TrainingLocation;
 use App\Models\TrainingProgram;
 use App\Models\User;
 use App\Notifications\NewEnrollmentSubmitted;
@@ -67,6 +67,7 @@ class EnrollmentWizardController extends Controller
             'settings' => $this->settings,
             'batches' => $this->wizard->availableBatches($data),
             'program' => $this->wizard->selectedProgram($data),
+            'trainingLocations' => TrainingLocation::activeOptions(),
         ]);
     }
 
@@ -96,8 +97,6 @@ class EnrollmentWizardController extends Controller
         $formRequest->validateResolved();
 
         if ($step === 3) {
-            $this->wizard->storeDocuments($request);
-        } elseif ($step === 4) {
             $this->wizard->storePaymentProof($request);
         }
 
@@ -113,7 +112,7 @@ class EnrollmentWizardController extends Controller
     {
         $data = $this->wizard->data($request);
 
-        if (! $this->wizard->stepCompleted($data, 4)) {
+        if (! $this->wizard->stepCompleted($data, 3)) {
             return redirect()->route('applicant.enrollment.create', [
                 'step' => $this->wizard->firstIncompleteStep($data),
             ])->with('error', 'Please complete all steps before submitting.');
@@ -178,8 +177,7 @@ class EnrollmentWizardController extends Controller
         $class = match ($step) {
             1 => EnrollmentStepOneRequest::class,
             2 => EnrollmentStepTwoRequest::class,
-            3 => EnrollmentStepThreeRequest::class,
-            4 => EnrollmentStepFourRequest::class,
+            3 => EnrollmentStepFourRequest::class,
             default => null,
         };
 

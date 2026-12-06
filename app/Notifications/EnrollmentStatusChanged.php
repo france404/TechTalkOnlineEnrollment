@@ -30,6 +30,18 @@ class EnrollmentStatusChanged extends Notification implements ShouldQueue
     }
 
     /**
+     * Keep the in-app badge up to date even when the queue worker is not running.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array
@@ -40,6 +52,8 @@ class EnrollmentStatusChanged extends Notification implements ShouldQueue
             'program' => $this->enrollment->program->title,
             'previous_status' => $this->previousStatus,
             'new_status' => $this->enrollment->status,
+            'title' => 'Enrollment '.$this->enrollment->statusLabel(),
+            'icon' => 'file-text',
             'message' => $this->message(),
             'url' => route('applicant.enrollments.show', $this->enrollment),
         ];

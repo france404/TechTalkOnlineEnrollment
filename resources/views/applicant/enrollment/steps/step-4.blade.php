@@ -1,117 +1,211 @@
-<x-layouts.portal :pageTitle="'Enrollment — Payment Information'">
+<x-layouts.portal :pageTitle="'Enrollment — Review & Submit'">
     @php
-        $dueAmount = ($program && ($wizard['enrollment_type'] ?? '') === 'early_bird')
-            ? $program->early_bird_fee
-            : $program?->fee ?? 20000;
+        $fullName = trim(
+            ($wizard['first_name'] ?? '').' '.
+            (! empty($wizard['middle_name']) ? $wizard['middle_name'].' ' : '').
+            ($wizard['last_name'] ?? '').
+            (! empty($wizard['suffix']) ? ' '.$wizard['suffix'] : '')
+        );
     @endphp
 
     <div class="mx-auto max-w-4xl">
         <div class="overflow-hidden rounded-2xl border border-tech-border bg-abyss">
             @include('applicant.enrollment._wizard-nav')
 
-            <form method="POST" action="{{ route('applicant.enrollment.save', ['step' => 4]) }}"
-                  enctype="multipart/form-data" class="px-6 py-8 sm:px-8">
+            <form method="POST" action="{{ route('applicant.enrollment.submit') }}" class="px-4 py-6 sm:px-8 sm:py-8">
                 @csrf
 
-                {{-- Payment instructions --}}
-                <div class="rounded-xl border border-mint/25 bg-mint/5 px-5 py-5">
-                    <p class="tech-label text-mint">Payment Instructions</p>
-                    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-mist">{{ setting('payment_instructions') }}</p>
-                </div>
+                {{-- Personal info review --}}
+                <section>
+                    <div class="flex items-center justify-between">
+                        <h3 class="tech-label text-mint">01 · Personal Information</h3>
+                        <a href="{{ route('applicant.enrollment.create', ['step' => 1]) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
+                            <x-icon name="pencil" class="h-3 w-3" />
+                            EDIT
+                        </a>
+                    </div>
+                    <div class="mt-4 grid gap-x-8 gap-y-3 rounded-xl border border-tech-border bg-void/50 px-6 py-5 sm:grid-cols-2">
+                        @foreach ([
+                            'Name' => $fullName,
+                            'Date of Birth' => isset($wizard['date_of_birth']) ? \Carbon\Carbon::parse($wizard['date_of_birth'])->format('M j, Y') : '—',
+                            'Age' => isset($wizard['date_of_birth']) ? \Carbon\Carbon::parse($wizard['date_of_birth'])->age.' years old' : '—',
+                            'Gender' => isset($wizard['gender']) ? ucfirst($wizard['gender']) : '—',
+                            'Civil Status' => isset($wizard['civil_status']) ? ucfirst($wizard['civil_status']) : '—',
+                            'Contact Number' => $wizard['contact_number'] ?? '—',
+                            'Email Address' => $wizard['email'] ?? '—',
+                            'Emergency Contact' => ($wizard['emergency_contact_person'] ?? '—').' · '.($wizard['emergency_contact_number'] ?? ''),
+                        ] as $label => $value)
+                            <div>
+                                <p class="text-xs text-mist">{{ $label }}</p>
+                                <p class="mt-0.5 text-sm font-medium text-starlight">{{ $value }}</p>
+                            </div>
+                        @endforeach
+                        <div>
+                            <p class="text-xs text-mist">Region</p>
+                            <p class="mt-0.5 text-sm font-medium text-starlight">
+                                {{ \App\Models\ApplicantProfile::REGIONS[$wizard['region'] ?? ''] ?? ($wizard['region'] ?? '—') }}
+                            </p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <p class="text-xs text-mist">Complete Address</p>
+                            <p class="mt-0.5 text-sm font-medium text-starlight">{{ $wizard['complete_address'] ?? '—' }}</p>
+                        </div>
+                    </div>
+                </section>
 
-                {{-- Payment channels --}}
-                <fieldset class="mt-8">
-                    <legend class="tech-label text-mint">Choose Payment Channel</legend>
-                    <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                        @foreach (payment_methods() as $index => $method)
+                {{-- Training info review --}}
+                <section class="mt-9">
+                    <div class="flex items-center justify-between">
+                        <h3 class="tech-label text-mint">02 · Training Information</h3>
+                        <a href="{{ route('applicant.enrollment.create', ['step' => 2]) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
+                            <x-icon name="pencil" class="h-3 w-3" />
+                            EDIT
+                        </a>
+                    </div>
+                    <div class="mt-4 grid gap-x-8 gap-y-3 rounded-xl border border-tech-border bg-void/50 px-6 py-5 sm:grid-cols-2">
+                        <div class="sm:col-span-2">
+                            <p class="text-xs text-mist">Training Program</p>
+                            <p class="mt-0.5 text-sm font-medium text-starlight">{{ $program?->title ?? '—' }}</p>
+                            @if ($program)
+                                <p class="mt-0.5 text-xs text-mist">{{ $program->subtitle }}</p>
+                            @endif
+                        </div>
+                        @if (! empty($wizard['training_batch_id']))
                             @php
-                                $selectedMethod = old('payment_method', $wizard['payment_method'] ?? '');
+                                $selectedBatch = $batches->firstWhere('id', (int) $wizard['training_batch_id']);
                             @endphp
-                            <label class="flex cursor-pointer items-start gap-4 rounded-xl border-2 px-5 py-4 transition-all duration-300
-                                {{ $selectedMethod === $method['name'] ? 'border-mint bg-mint/5' : 'border-tech-border bg-void/50 hover:border-mint/40' }}">
-                                <input type="radio" name="payment_method" value="{{ $method['name'] }}" required class="sr-only"
-                                       @checked($selectedMethod === $method['name']) />
-                                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2
-                                    {{ $selectedMethod === $method['name'] ? 'border-mint' : 'border-tech-border' }}">
-                                    <span class="h-2 w-2 rounded-full {{ $selectedMethod === $method['name'] ? 'bg-mint' : 'bg-transparent' }}"></span>
-                                </span>
-                                <span class="min-w-0">
-                                    <span class="block text-sm font-semibold text-starlight">{{ $method['name'] }}</span>
-                                    <span class="mt-0.5 block text-xs leading-relaxed text-mist">{{ $method['details'] }}</span>
-                                </span>
-                            </label>
+                            @if ($selectedBatch)
+                                <div class="sm:col-span-2">
+                                    <p class="text-xs text-mist">Preferred Batch</p>
+                                    <p class="mt-0.5 text-sm font-medium text-starlight">{{ $selectedBatch->name }} · {{ $selectedBatch->schedule_range }}</p>
+                                    <p class="mt-0.5 text-xs text-mist">{{ $selectedBatch->schedule }} · {{ $selectedBatch->venue }}</p>
+                                </div>
+                            @endif
+                        @endif
+                        @foreach ([
+                            'Enrollment Type' => ($wizard['enrollment_type'] ?? '') === 'early_bird' ? 'Early Bird — PHP '.number_format((float) ($program?->early_bird_fee ?? 0)) : 'Regular — PHP '.number_format((float) ($program?->fee ?? 0)),
+                            'Training Location' => $trainingLocations[(int) ($wizard['training_location_id'] ?? 0)] ?? '—',
+                            'Technician Knowledge' => \App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS[$wizard['technician_knowledge'] ?? ''] ?? '—',
+                            'Repair Experience' => match ($wizard['previous_repair_experience'] ?? '') {
+                                'none' => 'None — complete beginner',
+                                'basic' => 'Basic — screen batteries, simple swaps',
+                                'intermediate' => 'Intermediate — components & diagnostics',
+                                'advanced' => 'Advanced — board-level repair experience',
+                                default => '—',
+                            },
+                            'Occupation' => $wizard['occupation'] ?: '—',
+                        ] as $label => $value)
+                            <div>
+                                <p class="text-xs text-mist">{{ $label }}</p>
+                                <p class="mt-0.5 text-sm font-medium text-starlight">{{ $value }}</p>
+                            </div>
                         @endforeach
                     </div>
-                    @error('payment_method')
-                        <p class="mt-3 flex items-center gap-1.5 text-xs text-red-400">
-                            <x-icon name="alert-circle" class="h-3.5 w-3.5" />
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </fieldset>
+                </section>
 
-                {{-- Payment details --}}
-                <fieldset class="mt-10">
-                    <legend class="tech-label text-mint">Payment Details</legend>
-                    <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-ui.input label="Payer Name" name="payer_name" required
-                                    :value="$wizard['payer_name'] ?? auth()->user()->full_name"
-                                    placeholder="Name of the person who paid" />
-                        <x-ui.input label="Reference / Transaction Number" name="payer_reference" required
-                                    :value="$wizard['payer_reference'] ?? ''"
-                                    placeholder="e.g. GCash ref no., bank slip no." hint="Found on your payment receipt or app history." />
-                        <x-ui.input label="Amount Paid (PHP)" name="amount" type="number" required
-                                    :value="old('amount', $wizard['amount'] ?? $dueAmount)"
-                                    hint="Training fee due: PHP {{ number_format((float) $dueAmount) }}" />
-                        <x-ui.textarea label="Remarks (optional)" name="remarks"
-                                       :value="$wizard['remarks'] ?? ''"
-                                       placeholder="Anything the admissions team should know about your payment" />
+                {{-- Payment review --}}
+                <section class="mt-9">
+                    <div class="flex items-center justify-between">
+                        <h3 class="tech-label text-mint">03 · Payment Information</h3>
+                        <a href="{{ route('applicant.enrollment.create', ['step' => 3]) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
+                            <x-icon name="pencil" class="h-3 w-3" />
+                            EDIT
+                        </a>
                     </div>
-                </fieldset>
-
-                {{-- Proof of payment --}}
-                <fieldset class="mt-10">
-                    <legend class="tech-label text-mint">Proof of Payment</legend>
-                    <div class="mt-5">
-                        @if (isset($wizard['payment_proof']['temp_path']))
-                            <div class="mb-4 rounded-xl border border-mint/40 bg-mint/5 px-5 py-4">
-                                <div class="flex items-center gap-4">
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-mint/40 bg-mint/10">
-                                        <x-icon name="check-circle-2" class="h-5 w-5 text-mint" />
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="text-sm font-semibold text-starlight">Proof of payment — uploaded</p>
-                                        <p class="mt-0.5 truncate text-xs text-mist">{{ $wizard['payment_proof']['original_filename'] }} · {{ number_format($wizard['payment_proof']['file_size'] / 1024) }} KB</p>
-                                    </div>
-                                    <span class="badge border border-mint/30 bg-mint/10 text-mint">SAVED</span>
-                                </div>
-                                <p class="mt-3 text-xs text-mist/70">Upload a new file below to replace it.</p>
+                    <div class="mt-4 grid gap-x-8 gap-y-3 rounded-xl border border-tech-border bg-void/50 px-6 py-5 sm:grid-cols-2">
+                        @foreach ([
+                            'Payment Method' => $wizard['payment_method'] ?? '—',
+                            'Payer Name' => $wizard['payer_name'] ?? '—',
+                            'GCash Reference Number' => $wizard['payer_reference'] ?? '—',
+                            'Amount Paid' => 'PHP '.number_format((float) ($wizard['amount'] ?? 0)),
+                        ] as $label => $value)
+                            <div>
+                                <p class="text-xs text-mist">{{ $label }}</p>
+                                <p class="mt-0.5 text-sm font-medium text-starlight">{{ $value }}</p>
                             </div>
-                            <x-ui.file-upload name="payment_proof" hint="JPG, JPEG, PNG, or PDF · max 4MB" />
-                        @else
-                            <x-ui.file-upload label="Proof of Payment" name="payment_proof" required
-                                              accept=".jpg,.jpeg,.png,.pdf"
-                                              hint="Screenshot of the payment confirmation or scanned receipt · max 4MB" />
+                        @endforeach
+                        <div class="sm:col-span-2">
+                            <p class="text-xs text-mist">Proof of Payment</p>
+                            @if (isset($wizard['payment_proof']['temp_path']))
+                                <p class="mt-0.5 flex items-center gap-2 text-sm font-medium text-starlight">
+                                    <x-icon name="file-check-2" class="h-4 w-4 text-mint" />
+                                    {{ $wizard['payment_proof']['original_filename'] }} · {{ number_format($wizard['payment_proof']['file_size'] / 1024) }} KB
+                                </p>
+                            @else
+                                <p class="mt-0.5 text-sm font-medium text-mist">Not uploaded</p>
+                            @endif
+                        </div>
+                    </div>
+                </section>
+
+                {{-- Consent --}}
+                <section class="mt-9">
+                    <h3 class="tech-label text-mint">04 · Consent</h3>
+                    <div class="mt-4 space-y-4 rounded-xl border border-tech-border bg-void/50 px-6 py-5">
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" name="terms" value="1" required
+                                   class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer appearance-none rounded border border-tech-border bg-void checked:border-mint checked:bg-mint focus:outline-none focus:ring-2 focus:ring-mint/30" />
+                            <span class="text-sm leading-relaxed text-mist">
+                                I accept the <span class="font-semibold text-starlight">Terms and Conditions</span> of TechTalk Training Center. I understand that my enrollment is subject to slot availability and verification by the admissions team, and that the training fee is non-refundable once my slot is confirmed.
+                            </span>
+                        </label>
+                        @error('terms')
+                            <p class="flex items-center gap-1.5 text-xs text-red-400">
+                                <x-icon name="alert-circle" class="h-3.5 w-3.5" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" name="privacy" value="1" required
+                                   class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer appearance-none rounded border border-tech-border bg-void checked:border-mint checked:bg-mint focus:outline-none focus:ring-2 focus:ring-mint/30" />
+                            <span class="text-sm leading-relaxed text-mist">
+                                I consent to the collection and processing of my personal information in accordance with the <span class="font-semibold text-starlight">Data Privacy Act of 2012 (RA 10173)</span>. I understand my information will be used solely for enrollment processing and training administration.
+                            </span>
+                        </label>
+                        @error('privacy')
+                            <p class="flex items-center gap-1.5 text-xs text-red-400">
+                                <x-icon name="alert-circle" class="h-3.5 w-3.5" />
+                                {{ $message }}
+                            </p>
+                        @enderror
+                    </div>
+                </section>
+
+                {{-- Fee summary --}}
+                <div class="mt-9 flex flex-col gap-4 rounded-xl border border-mint/30 bg-mint/5 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <div class="min-w-0">
+                        <p class="tech-label text-mint">Total Fee Due</p>
+                        <p class="display-heading mt-1 text-2xl text-starlight sm:text-3xl">
+                            PHP {{ number_format((float) ($program?->fee ?? 0)) }}
+                        </p>
+                        @if (($wizard['enrollment_type'] ?? '') === 'early_bird')
+                            <p class="mt-1 text-xs text-lime-pop">Early bird rate applied — PHP {{ number_format((float) ($program?->early_bird_fee ?? 0)) }}</p>
                         @endif
                     </div>
-                </fieldset>
-
-                {{-- Security note --}}
-                <p class="mt-8 flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3.5 text-xs leading-relaxed text-amber-400">
-                    <x-icon name="shield-alert" class="mt-0.5 h-4 w-4 shrink-0" />
-                    TechTalk will never ask for your payment through unofficial channels. Your payment is only considered official once verified by the admissions team and an acknowledgment receipt is issued.
-                </p>
+                    <x-icon name="graduation-cap" class="hidden h-10 w-10 shrink-0 text-mint sm:block" />
+                </div>
 
                 {{-- Actions --}}
-                <div class="mt-10 flex items-center justify-between border-t border-tech-border pt-7">
+                <div class="form-actions">
                     <a href="{{ route('applicant.enrollment.create', ['step' => 3]) }}" class="btn-ghost !px-5 !py-2.5 !text-sm">
                         <x-icon name="arrow-left" class="h-4 w-4" />
                         BACK
                     </a>
-                    <button type="submit" class="btn-primary">
-                        CONTINUE TO REVIEW
-                        <x-icon name="arrow-right" class="h-4.5 w-4.5" />
-                    </button>
+                    <x-ui.confirm
+                        title="Submit this application?"
+                        message="After you submit, you can no longer edit this application from the wizard. Please review your details before continuing."
+                        confirm-label="SUBMIT APPLICATION"
+                        cancel-label="REVIEW AGAIN"
+                        tone="primary"
+                    >
+                        <x-slot:trigger>
+                            <button type="button" class="btn-primary w-full sm:w-auto">
+                                <x-icon name="send" class="h-4.5 w-4.5" />
+                                SUBMIT APPLICATION
+                            </button>
+                        </x-slot:trigger>
+                    </x-ui.confirm>
                 </div>
             </form>
         </div>

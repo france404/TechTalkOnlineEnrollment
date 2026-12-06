@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
@@ -32,6 +32,8 @@ class PasswordResetController extends Controller
 
     public function resetForm(Request $request, string $token): View
     {
+        $this->forgetActiveSession($request);
+
         return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email', '')]);
     }
 
@@ -47,7 +49,7 @@ class PasswordResetController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, string $password): void {
                 $user->forceFill([
-                    'password' => Hash::make($password),
+                    'password' => $password,
                     'must_change_password' => false,
                 ])->save();
 
@@ -55,8 +57,23 @@ class PasswordResetController extends Controller
             }
         );
 
-        return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
-            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        if ($status !== Password::PASSWORD_RESET) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        }
+
+        $this->forgetActiveSession($request);
+
+        return redirect()->route('login')->with('status', __($status));
+    }
+
+    private function forgetActiveSession(Request $request): void
+    {
+        if (! Auth::check()) {
+            return;
+        }
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
     }
 }

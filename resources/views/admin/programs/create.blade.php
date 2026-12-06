@@ -29,7 +29,7 @@
 
         <p class="mt-4 text-xs text-mist/70">
             <x-icon name="info" class="mr-1.5 inline h-3.5 w-3.5" />
-            After creating the program you can add course modules and create training batches for it.
+            After creating the program you can add course modules, then set batch schedules and slot capacity under Batches &amp; Schedules.
         </p>
     </div>
 </x-layouts.admin>

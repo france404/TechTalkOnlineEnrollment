@@ -9,10 +9,7 @@
             <div>
                 <p class="tech-label text-cyan-glow">Edit Program</p>
                 <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">{{ $program->title }}</h2>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <span class="badge border border-tech-border bg-void text-mist">{{ $program->remainingSlots() }} / {{ $program->max_slots }} slots left</span>
-                    <span class="badge border border-lime-pop/30 bg-lime-pop/10 text-lime-pop">{{ $program->remainingEarlyBirdSlots() }} early bird slots</span>
-                </div>
+                <p class="mt-2 text-xs text-mist">{{ $program->duration }} · PHP {{ number_format((float) $program->fee) }} regular · PHP {{ number_format((float) $program->early_bird_fee) }} early bird</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="{{ route('admin.programs.index') }}" class="btn-ghost !px-5 !py-2.5 !text-sm">

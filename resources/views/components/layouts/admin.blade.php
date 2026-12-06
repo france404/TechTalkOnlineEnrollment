@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="TechTalk Admin Console — Manage applicants, enrollments, payments, training programs, and reports.">
 
@@ -19,7 +19,7 @@
 
     <div class="flex min-h-dvh" x-data="{ open: false }" @open-sidebar.window="open = true" @keydown.escape.window="open = false">
         {{-- Sidebar stays viewport-height so it does not scroll away from the page content. --}}
-        <aside class="fixed inset-y-0 left-0 z-40 flex h-dvh w-72 flex-col border-r border-tech-border bg-abyss transition-transform duration-300"
+        <aside class="fixed inset-y-0 left-0 z-40 flex h-dvh w-[min(18rem,85vw)] flex-col border-r border-tech-border bg-abyss transition-transform duration-300"
                :class="open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
             <div class="flex min-h-0 flex-1 flex-col">
                 {{-- Brand --}}
@@ -43,6 +43,13 @@
                         <x-icon name="layout-dashboard" class="h-4.5 w-4.5" />
                         Dashboard
                     </a>
+                    <a href="{{ route('admin.notifications') }}" class="sidebar-link {{ request()->routeIs('admin.notifications*') ? 'active' : '' }}">
+                        <x-icon name="bell" class="h-4.5 w-4.5" />
+                        Notifications
+                        @if ($unreadCount > 0)
+                            <span class="ml-auto rounded-full bg-cyan-glow px-2 py-0.5 text-[10px] font-bold text-void">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
 
                     <p class="tech-label px-2 pb-2 pt-5 text-mist/60">People</p>
                     <a href="{{ route('admin.applicants.index') }}" class="sidebar-link {{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
@@ -56,8 +63,7 @@
                     <a href="{{ route('admin.payments.index') }}" class="sidebar-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
                         <x-icon name="credit-card" class="h-4.5 w-4.5" />
                         Payment Verification
-                        @php($pendingPayments = \App\Models\Payment::pending()->count())
-                        @if ($pendingPayments > 0)
+                        @if (($pendingPayments ?? 0) > 0)
                             <span class="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-void">{{ $pendingPayments }}</span>
                         @endif
                     </a>
@@ -95,6 +101,10 @@
                             </a>
                         </div>
                     </div>
+                    <a href="{{ route('admin.certificates.index') }}" class="sidebar-link {{ request()->routeIs('admin.certificates.*') ? 'active' : '' }}">
+                        <x-icon name="award" class="h-4.5 w-4.5" />
+                        Certificates Training
+                    </a>
                     <a href="{{ route('admin.announcements.index') }}" class="sidebar-link {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
                         <x-icon name="megaphone" class="h-4.5 w-4.5" />
                         Announcements
@@ -202,33 +212,41 @@
         {{-- Main content --}}
         <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:pl-72">
             {{-- Topbar --}}
-            <header class="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-tech-border bg-void/80 px-5 backdrop-blur-xl sm:px-8">
-                <div class="flex min-w-0 items-center gap-4">
+            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-tech-border bg-void/80 px-4 backdrop-blur-xl sm:h-[72px] sm:gap-4 sm:px-6 md:px-8">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     <button x-data @click="$dispatch('open-sidebar')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-tech-border text-mist transition-colors hover:text-starlight lg:hidden" aria-label="Open menu">
                         <x-icon name="menu" class="h-5 w-5" />
                     </button>
                     <div class="min-w-0">
-                        <p class="tech-label text-cyan-glow">Admin Console</p>
-                        <h1 class="truncate font-display text-lg font-bold text-starlight">{{ $pageTitle ?? 'Dashboard' }}</h1>
+                        <p class="tech-label text-cyan-glow max-[360px]:hidden">Admin Console</p>
+                        <h1 class="truncate font-display text-base font-bold text-starlight sm:text-lg">{{ $pageTitle ?? 'Dashboard' }}</h1>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
+                    <a href="{{ route('admin.notifications') }}" class="relative flex h-10 w-10 items-center justify-center rounded-lg border border-tech-border text-mist transition-all hover:border-cyan-glow/50 hover:text-cyan-glow" aria-label="Notifications">
+                        <x-icon name="bell" class="h-4.5 w-4.5" />
+                        @if ($unreadCount > 0)
+                            <span class="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-cyan-glow px-1 text-[10px] font-bold text-void">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
                     @if ($pendingPayments ?? 0)
                         <a href="{{ route('admin.payments.index', ['status' => 'pending_verification']) }}"
                            class="badge border border-amber-500/40 bg-amber-500/10 text-amber-400">
                             <span class="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                            {{ $pendingPayments }} payment{{ $pendingPayments === 1 ? '' : 's' }} pending
+                            <span class="sm:hidden">{{ $pendingPayments }}</span>
+                            <span class="hidden sm:inline">{{ $pendingPayments }} payment{{ $pendingPayments === 1 ? '' : 's' }} pending</span>
                         </a>
                     @endif
                 </div>
             </header>
 
-            <main class="flex-1 px-5 py-8 sm:px-8 lg:py-10">
+            <main class="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+                <x-ui.breadcrumb :items="$breadcrumbs ?? []" accent="cyan" class="mb-4 sm:mb-5" />
                 {{ $slot }}
             </main>
 
-            <footer class="border-t border-tech-border px-5 py-5 text-xs text-mist/60 sm:px-8">
+            <footer class="border-t border-tech-border px-4 py-5 text-xs text-mist/60 sm:px-6 lg:px-8">
                 &copy; {{ now()->year }} TechTalk Training Center · Admin Console · All actions are logged
             </footer>
         </div>

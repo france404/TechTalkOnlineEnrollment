@@ -3,15 +3,11 @@
 namespace App\Notifications;
 
 use App\Models\Payment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewPaymentSubmitted extends Notification implements ShouldQueue
+class NewPaymentSubmitted extends Notification
 {
-    use Queueable;
-
     public function __construct(public Payment $payment) {}
 
     /**
@@ -33,6 +29,8 @@ class NewPaymentSubmitted extends Notification implements ShouldQueue
             'enrollment_reference' => $this->payment->enrollment->reference_number,
             'applicant' => $this->payment->enrollment->user->full_name,
             'amount' => $this->payment->amount,
+            'title' => 'New Payment Proof',
+            'icon' => 'credit-card',
             'message' => "New payment proof submitted by {$this->payment->enrollment->user->full_name} ({$this->payment->reference_number}).",
             'url' => route('admin.payments.show', $this->payment),
         ];

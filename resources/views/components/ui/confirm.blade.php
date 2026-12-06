@@ -6,6 +6,8 @@
     'tone' => 'danger',
     'submitName' => null,
     'submitValue' => null,
+    'waitingTitle' => 'Please wait',
+    'waitingMessage' => 'Processing your request. Do not close this page.',
 ])
 
 @php
@@ -16,58 +18,12 @@
         : 'btn-primary flex-1 !py-2.5 !text-sm';
 @endphp
 
-{{-- Teleported so the dialog is not trapped by sidebar transforms or table overflow. The captured form is submitted with requestSubmit(). --}}
+{{-- Teleported so the dialog is not trapped by sidebar transforms or table overflow. --}}
 <div
-    x-data='{
-        open: false,
-        form: null,
-        submitting: false,
-        submitName: @js($submitName),
-        submitValue: @js($submitValue),
-        openDialog(event) {
-            const control = event.target.closest("button, a");
-
-            if (control && control.disabled) {
-                return;
-            }
-
-            this.form = event.target.closest("form");
-            this.open = true;
-        },
-        close() {
-            this.open = false;
-        },
-        confirm() {
-            if (this.submitting || ! this.form) {
-                return;
-            }
-
-            this.form.querySelectorAll("[data-confirm-field]").forEach((field) => field.remove());
-
-            if (this.submitName) {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = this.submitName;
-                input.value = this.submitValue ?? "";
-                input.setAttribute("data-confirm-field", "");
-                this.form.appendChild(input);
-            }
-
-            if (! this.form.checkValidity()) {
-                this.form.querySelectorAll("[data-confirm-field]").forEach((field) => field.remove());
-                this.open = false;
-                this.$nextTick(() => this.form.reportValidity());
-
-                return;
-            }
-
-            this.submitting = true;
-            this.form.requestSubmit();
-        },
-    }'
+    x-data="confirmDialog({ submitName: @js($submitName), submitValue: @js($submitValue) })"
     {{ $attributes->class('contents') }}
 >
-    <div class="contents" @click="openDialog($event)">
+    <div x-ref="trigger" class="inline-flex w-full max-w-full sm:w-auto">
         {{ $trigger }}
     </div>
 
@@ -80,22 +36,32 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="{{ $dialogId }}"
-            @click.self="close()"
-            @keydown.escape.window="close()"
+            @click.self="if (!submitting) close()"
+            @keydown.escape.window="if (open && !submitting) close()"
         >
-            <div class="glass-panel w-full max-w-md rounded-2xl p-8">
-                <span class="flex h-12 w-12 items-center justify-center rounded-xl border {{ $isDanger ? 'border-red-500/30 bg-red-500/10' : 'border-mint/30 bg-mint/10' }}">
-                    <x-icon :name="$isDanger ? 'alert-triangle' : 'info'" class="h-6 w-6 {{ $isDanger ? 'text-red-400' : 'text-mint' }}" />
-                </span>
-                <h3 id="{{ $dialogId }}" class="mt-5 font-display text-xl font-bold text-starlight">{{ $title }}</h3>
-                <p class="mt-2 text-sm leading-relaxed text-mist">{{ $message }}</p>
-                <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <button type="button" @click="close()" class="btn-ghost flex-1 !py-2.5 !text-sm">{{ $cancelLabel }}</button>
-                    @isset($confirm)
-                        {{ $confirm }}
-                    @else
-                        <button type="button" @click="confirm()" class="{{ $confirmClass }}">{{ $confirmLabel }}</button>
-                    @endisset
+            <div class="glass-panel w-full max-w-md rounded-2xl p-8" @click.stop>
+                <div x-show="!submitting">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-xl border {{ $isDanger ? 'border-red-500/30 bg-red-500/10' : 'border-mint/30 bg-mint/10' }}">
+                        <x-icon :name="$isDanger ? 'alert-triangle' : 'info'" class="h-6 w-6 {{ $isDanger ? 'text-red-400' : 'text-mint' }}" />
+                    </span>
+                    <h3 id="{{ $dialogId }}" class="mt-5 font-display text-xl font-bold text-starlight">{{ $title }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-mist">{{ $message }}</p>
+                    <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                        <button type="button" @click="close()" class="btn-ghost flex-1 !py-2.5 !text-sm">{{ $cancelLabel }}</button>
+                        @isset($confirm)
+                            {{ $confirm }}
+                        @else
+                            <button type="button" @click="submitConfirmed()" class="{{ $confirmClass }}">{{ $confirmLabel }}</button>
+                        @endisset
+                    </div>
+                </div>
+
+                <div x-show="submitting" x-cloak class="py-4 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-mint/10 bg-mint/10">
+                        <x-icon name="loader" class="h-7 w-7 animate-spin text-mint" />
+                    </span>
+                    <h3 class="mt-5 font-display text-xl font-bold text-starlight">{{ $waitingTitle }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-mist">{{ $waitingMessage }}</p>
                 </div>
             </div>
         </div>

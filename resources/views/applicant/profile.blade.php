@@ -1,7 +1,7 @@
 <x-layouts.portal :pageTitle="'My Profile'">
     <div class="mx-auto max-w-3xl">
         {{-- Account overview --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss tech-grid px-8 py-8">
+        <section class="rounded-2xl border border-tech-border bg-abyss tech-grid px-4 py-6 sm:px-8 sm:py-8">
             <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
                 @if ($user->avatar_url)
                     <img src="{{ $user->avatar_url }}"
@@ -13,11 +13,11 @@
                     </span>
                 @endif
                 <div class="min-w-0 flex-1">
-                    <h2 class="font-display text-2xl font-bold uppercase text-starlight">{{ $user->full_name }}</h2>
+                    <h2 class="font-display text-xl font-bold uppercase text-starlight sm:text-2xl">{{ $user->full_name }}</h2>
                     <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mist">
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="mail" class="h-3.5 w-3.5 text-mint" />
-                            {{ $user->email }}
+                        <span class="inline-flex min-w-0 items-center gap-1.5">
+                            <x-icon name="mail" class="h-3.5 w-3.5 shrink-0 text-mint" />
+                            <span class="break-all">{{ $user->email }}</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
                             <x-icon name="phone" class="h-3.5 w-3.5 text-mint" />

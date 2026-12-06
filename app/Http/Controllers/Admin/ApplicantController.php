@@ -111,7 +111,7 @@ class ApplicantController extends Controller
             });
         }
 
-        $applicants = $query->get();
+        $applicants = $query->withCount('enrollments')->get();
 
         return response()->streamDownload(function () use ($applicants): void {
             $out = fopen('php://output', 'w');
@@ -131,7 +131,7 @@ class ApplicantController extends Controller
                     $applicant->email,
                     $applicant->contact_number,
                     $applicant->status,
-                    $applicant->enrollments()->count(),
+                    $applicant->enrollments_count,
                     $applicant->created_at?->format('Y-m-d H:i:s'),
                 ]);
             }

@@ -83,7 +83,6 @@ class DashboardController extends Controller
             'recentApplicants' => $recentApplicants,
             'recentPayments' => $recentPayments,
             'upcomingBatches' => $upcomingBatches,
-            'pendingPaymentsCount' => Payment::where('status', Payment::STATUS_PENDING_VERIFICATION)->count(),
         ]);
     }
 }

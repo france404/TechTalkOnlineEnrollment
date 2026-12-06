@@ -1,11 +1,14 @@
 <x-layouts.portal :pageTitle="'Notifications'">
     <section class="rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex flex-col gap-4 border-b border-tech-border px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+        <div class="flex flex-col gap-4 border-b border-tech-border px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="min-w-0">
                 <h2 class="font-display text-lg font-bold uppercase text-starlight">Notifications</h2>
                 <p class="mt-1 text-xs text-mist">Updates about your applications, payments, and announcements.</p>
             </div>
-            <form method="POST" action="{{ route('applicant.notifications.read-all') }}">
+            @php
+                $hasUnreadNotifications = auth()->user()->unreadNotifications()->exists();
+            @endphp
+            <form method="POST" action="{{ route('applicant.notifications.read-all') }}" class="w-full sm:w-auto">
                 @csrf
                 <x-ui.confirm
                     title="Mark all notifications as read?"
@@ -15,10 +18,11 @@
                     tone="primary"
                 >
                     <x-slot:trigger>
-                        <button type="button" class="btn-outline !px-5 !py-2.5 !text-sm"
-                                @if (auth()->user()->unreadNotifications->isEmpty()) disabled @endif>
+                        <button type="button" class="btn-outline w-full !px-5 !py-2.5 !text-sm sm:w-auto disabled:cursor-not-allowed disabled:opacity-40"
+                                @disabled(! $hasUnreadNotifications)>
                             <x-icon name="check-check" class="h-4 w-4" />
-                            MARK ALL AS READ
+                            <span class="sm:hidden">MARK ALL READ</span>
+                            <span class="hidden sm:inline">MARK ALL AS READ</span>
                         </button>
                     </x-slot:trigger>
                 </x-ui.confirm>

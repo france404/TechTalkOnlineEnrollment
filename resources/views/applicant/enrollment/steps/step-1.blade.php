@@ -4,7 +4,7 @@
             @include('applicant.enrollment._wizard-nav')
 
             <form method="POST" action="{{ route('applicant.enrollment.save', ['step' => 1]) }}"
-                  class="px-6 py-8 sm:px-8">
+                  class="px-4 py-6 sm:px-8 sm:py-8">
                 @csrf
 
                 <p class="flex items-start gap-3 rounded-xl border border-cyan-glow/25 bg-cyan-glow/5 px-4 py-3.5 text-xs leading-relaxed text-mist">
@@ -73,19 +73,19 @@
                 <fieldset class="mt-10">
                     <legend class="tech-label text-mint">Emergency Contact</legend>
                     <div class="mt-4 grid gap-5 sm:grid-cols-2">
-                        <x-ui.input label="Emergency Contact Person" name="emergency_contact_person" required
+                        <x-ui.input label="Emergency Contact Person" name="emergency_contact_person"
                                     :value="$wizard['emergency_contact_person'] ?? auth()->user()->profile?->emergency_contact_person"
                                     placeholder="Parent, guardian, or relative's full name" filter="letters" />
-                        <x-ui.input label="Emergency Contact Number" name="emergency_contact_number" required
+                        <x-ui.input label="Emergency Contact Number" name="emergency_contact_number"
                                     :value="$wizard['emergency_contact_number'] ?? auth()->user()->profile?->emergency_contact_number"
                                     placeholder="09XXXXXXXXX" filter="digits" maxlength="11"
-                                    hint="Numbers only — 11-digit mobile number (09XXXXXXXXX)." />
+                                    hint="Optional. Numbers only — 11-digit mobile number (09XXXXXXXXX)." />
                     </div>
                 </fieldset>
 
                 {{-- Actions --}}
-                <div class="mt-10 flex items-center justify-between border-t border-tech-border pt-7">
-                    <p class="text-xs text-mist">Fields marked with <span class="text-mint">*</span> are required.</p>
+                <div class="form-actions">
+                    <p class="hidden text-xs text-mist sm:block">Fields marked with <span class="text-mint">*</span> are required.</p>
                     <button type="submit" class="btn-primary">
                         CONTINUE TO TRAINING INFO
                         <x-icon name="arrow-right" class="h-4.5 w-4.5" />

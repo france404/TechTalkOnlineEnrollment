@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Services\ActivityLogger;
 use App\Services\Settings;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
     public function index(): View
     {
-        $enrollments = Enrollment::with(['program', 'batch', 'requirements.uploadedFile', 'payments.uploadedFile'])
+        $enrollments = Enrollment::with(['program', 'batch'])
             ->where('user_id', auth()->id())
             ->latest()
             ->paginate(per_page())
@@ -45,15 +47,21 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * Printable enrollment confirmation document.
+     * Download the enrollment confirmation as a PDF.
      */
-    public function printConfirmation(Enrollment $enrollment): View
+    public function printConfirmation(Enrollment $enrollment): Response
     {
         $this->authorize('view', $enrollment);
 
-        $enrollment->load(['program', 'batch', 'payments', 'user.profile']);
+        $enrollment->load(['program', 'batch', 'location', 'payments', 'user.profile']);
 
-        return view('applicant.enrollments.print', ['enrollment' => $enrollment]);
+        $pdf = Pdf::loadView('applicant.enrollments.pdf', [
+            'enrollment' => $enrollment,
+        ])->setPaper('a4');
+
+        $filename = 'enrollment-confirmation-'.$enrollment->reference_number.'.pdf';
+
+        return $pdf->download($filename);
     }
 
     public function cancel(Request $request, Enrollment $enrollment): RedirectResponse

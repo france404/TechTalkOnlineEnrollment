@@ -11,8 +11,8 @@
                     Payment Already <span class="text-cyan-glow">Submitted</span>
                 </h2>
                 <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mist">
-                    @if ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_VERIFIED)
-                        Your payment for this enrollment has already been verified. No further payment is needed.
+                    @if ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_VERIFIED || $enrollment->remainingPayableAmount() <= 0)
+                        Your training fee is already fully covered by verified or pending payments. No further payment is needed right now.
                     @else
                         A payment for this enrollment is currently pending verification by the admissions team. Please wait 1-2 business days for the result.
                     @endif

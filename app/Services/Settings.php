@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Payment;
 use App\Models\PaymentChannel;
 use App\Models\SystemSetting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class Settings
 {
@@ -26,12 +28,9 @@ class Settings
         'contact_address' => 'Unit 5, TechHub Building, Quezon City, Metro Manila, Philippines',
         'contact_hours' => 'Monday to Saturday · 9:00 AM to 6:00 PM',
         'facebook_url' => 'https://www.facebook.com/josh.badillo',
-        'payment_instructions' => "Send your training fee to any of the official TechTalk payment channels below. Use your full name as the reference, then upload your proof of payment. Payments are verified by the TechTalk admissions team within 1-2 business days.\n\nIMPORTANT: TechTalk will NEVER ask for your payment through unofficial channels. Always secure an official acknowledgment receipt.",
+        'payment_instructions' => "Send your minimum down payment of PHP 5,000 (or the full training fee) via GCash to the official TechTalk account below. Use your full name as the reference, then upload your proof of payment. Payments are verified by the TechTalk admissions team within 1-2 business days.\n\nIMPORTANT: TechTalk will NEVER ask for your payment through unofficial channels. Always secure an official acknowledgment receipt.",
         'payment_methods' => '[
-            {"name": "GCash", "details": "0917-123-4567 · TechTalk Training Center"},
-            {"name": "Maya", "details": "0917-123-4567 · TechTalk Training Center"},
-            {"name": "Bank Transfer (BDO)", "details": "Account Name: TechTalk Training Center · 0012-3456-7890"},
-            {"name": "Bank Transfer (BPI)", "details": "Account Name: TechTalk Training Center · 1234-5678-90"}
+            {"name": "GCash", "details": "0917-123-4567 · TechTalk Training Center"}
         ]',
         'hero_title_line_1' => 'Become a',
         'hero_title_line_2' => 'Mobile Phone',
@@ -101,7 +100,7 @@ class Settings
             return null;
         }
 
-        return asset('storage/'.$path);
+        return Storage::disk('public')->url($path);
     }
 
     /**
@@ -187,15 +186,19 @@ class Settings
     /**
      * Payment methods configured by the admin.
      *
+     * Applicants may only pay via GCash.
+     *
      * @return array<int, array{name: string, details: string}>
      */
     public function paymentMethods(): array
     {
+        $methods = [];
+
         if (Schema::hasTable('payment_channels')) {
             $channels = PaymentChannel::query()->active()->ordered()->get();
 
             if ($channels->isNotEmpty()) {
-                return $channels
+                $methods = $channels
                     ->map(fn (PaymentChannel $channel): array => [
                         'name' => $channel->name,
                         'details' => (string) ($channel->details ?? ''),
@@ -205,15 +208,35 @@ class Settings
             }
         }
 
-        $methods = $this->get('payment_methods');
+        if ($methods === []) {
+            $configured = $this->get('payment_methods');
 
-        if (is_string($methods)) {
-            $decoded = json_decode($methods, true);
-
-            return is_array($decoded) ? $decoded : [];
+            if (is_string($configured)) {
+                $decoded = json_decode($configured, true);
+                $methods = is_array($decoded) ? $decoded : [];
+            } elseif (is_array($configured)) {
+                $methods = $configured;
+            }
         }
 
-        return is_array($methods) ? $methods : [];
+        $gcash = collect($methods)
+            ->filter(fn (mixed $method): bool => is_array($method)
+                && strcasecmp((string) ($method['name'] ?? ''), Payment::METHOD_GCASH) === 0)
+            ->map(fn (array $method): array => [
+                'name' => Payment::METHOD_GCASH,
+                'details' => (string) ($method['details'] ?? ''),
+            ])
+            ->values()
+            ->all();
+
+        if ($gcash !== []) {
+            return $gcash;
+        }
+
+        return [[
+            'name' => Payment::METHOD_GCASH,
+            'details' => '0917-123-4567 · TechTalk Training Center',
+        ]];
     }
 
     /**

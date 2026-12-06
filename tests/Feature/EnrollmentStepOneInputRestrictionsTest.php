@@ -52,6 +52,22 @@ class EnrollmentStepOneInputRestrictionsTest extends TestCase
         $this->assertSame('09171234567', session('enrollment_wizard.contact_number'));
     }
 
+    public function test_step_one_allows_empty_emergency_contact(): void
+    {
+        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
+
+        $this->actingAs($applicant)
+            ->post(route('applicant.enrollment.save', ['step' => 1]), $this->payload([
+                'emergency_contact_person' => '',
+                'emergency_contact_number' => '',
+            ]))
+            ->assertRedirect(route('applicant.enrollment.create', ['step' => 2]))
+            ->assertSessionDoesntHaveErrors();
+
+        $this->assertNull(session('enrollment_wizard.emergency_contact_person'));
+        $this->assertNull(session('enrollment_wizard.emergency_contact_number'));
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

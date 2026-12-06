@@ -38,27 +38,43 @@
         <div class="space-y-8 px-6 py-6">
             @forelse ($enrollments as $enrollment)
                 <div class="rounded-xl border border-tech-border bg-void/50">
+                    @php
+                        $verifiedTotal = $enrollment->verifiedPaymentsTotal();
+                        $pendingTotal = $enrollment->pendingPaymentsTotal();
+                        $remainingPayable = $enrollment->remainingPayableAmount();
+                        $canSubmitPayment = $enrollment->canSubmitPayment();
+                    @endphp
                     <div class="flex flex-col gap-4 border-b border-tech-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
                             <a href="{{ route('applicant.enrollments.show', $enrollment) }}" class="font-tech text-xs tracking-wider text-mint transition-colors hover:text-lime-pop">
                                 {{ $enrollment->reference_number }}
                             </a>
                             <p class="mt-1 truncate text-sm font-semibold text-starlight">{{ $enrollment->program->title }}</p>
-                            <p class="mt-0.5 text-xs text-mist">Fee due: PHP {{ number_format((float) $enrollment->fee_amount) }}</p>
+                            <p class="mt-0.5 text-xs text-mist">
+                                Fee due: PHP {{ number_format((float) $enrollment->fee_amount) }}
+                                @if ($verifiedTotal > 0 || $pendingTotal > 0)
+                                    · Paid/pending: PHP {{ number_format($verifiedTotal + $pendingTotal) }}
+                                    · Remaining: PHP {{ number_format($remainingPayable) }}
+                                @endif
+                            </p>
                         </div>
                         <div class="flex shrink-0 flex-wrap items-center gap-3">
                             <x-payment-badge :status="$enrollment->payment_status" />
-                            @if ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_UNPAID || $enrollment->payment_status === \App\Models\Enrollment::PAYMENT_REJECTED)
+                            @if ($canSubmitPayment)
                                 <a href="{{ route('applicant.payments.create', $enrollment) }}" class="btn-primary !px-5 !py-2.5 !text-sm">
                                     <x-icon name="credit-card" class="h-4 w-4" />
-                                    SUBMIT PAYMENT
+                                    @if ($verifiedTotal > 0 || $pendingTotal > 0)
+                                        PAY REMAINING BALANCE
+                                    @else
+                                        SUBMIT PAYMENT
+                                    @endif
                                 </a>
                             @endif
                         </div>
                     </div>
 
                     @if ($enrollment->payments->isNotEmpty())
-                        <div class="overflow-x-auto">
+                        <div class="table-scroll">
                             <table class="tech-table min-w-[600px] !border-0">
                                 <thead>
                                     <tr>

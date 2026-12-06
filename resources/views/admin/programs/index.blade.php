@@ -4,7 +4,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="font-display text-lg font-bold uppercase text-starlight">Training Programs</h2>
-                <p class="mt-1 text-xs text-mist">Manage the programs, fees, slots, and course modules shown to applicants.</p>
+                <p class="mt-1 text-xs text-mist">Manage program details, training duration, fees, and course modules shown to applicants. Slot capacity is set under Batches &amp; Schedules.</p>
             </div>
             <a href="{{ route('admin.programs.create') }}" class="btn-primary shrink-0 !px-5 !py-2.5 !text-sm">
                 <x-icon name="plus" class="h-4 w-4" />
@@ -21,7 +21,6 @@
                     <tr>
                         <th>Program</th>
                         <th>Fees</th>
-                        <th class="text-right">Slots</th>
                         <th class="text-right">Modules</th>
                         <th class="text-right">Batches</th>
                         <th class="text-right">Enrollments</th>
@@ -44,10 +43,6 @@
                             <td>
                                 <p class="text-sm font-semibold text-starlight">PHP {{ number_format((float) $program->fee) }}</p>
                                 <p class="mt-0.5 text-xs text-lime-pop">Early bird: PHP {{ number_format((float) $program->early_bird_fee) }}</p>
-                            </td>
-                            <td class="text-right">
-                                <p class="text-sm text-starlight">{{ $program->remainingSlots() }} / {{ $program->max_slots }}</p>
-                                <p class="mt-0.5 text-xs text-mist">{{ $program->remainingEarlyBirdSlots() }} early bird</p>
                             </td>
                             <td class="text-right text-sm text-mist">{{ $program->modules_count }}</td>
                             <td class="text-right text-sm text-mist">{{ $program->batches_count }}</td>
@@ -74,7 +69,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-sm text-mist">
+                            <td colspan="7" class="py-12 text-center text-sm text-mist">
                                 No training programs yet.
                                 <a href="{{ route('admin.programs.create') }}" class="text-cyan-glow underline-offset-4 hover:underline">Create the first one</a>.
                             </td>

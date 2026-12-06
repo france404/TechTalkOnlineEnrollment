@@ -2,12 +2,12 @@
     <section class="space-y-6">
         @forelse ($programs as $program)
             <article class="neon-card overflow-hidden rounded-2xl">
-                <div class="flex flex-col gap-6 border-b border-tech-border bg-carbon/60 px-8 py-7 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
+                <div class="flex flex-col gap-6 border-b border-tech-border bg-carbon/60 px-4 py-6 sm:px-8 sm:py-7 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="min-w-0">
                         @if ($program->hero_badge)
                             <span class="tech-label rounded-full border border-lime-pop/40 bg-lime-pop/10 px-3 py-1 text-lime-pop">{{ $program->hero_badge }}</span>
                         @endif
-                        <h2 class="display-heading mt-3 text-2xl sm:text-3xl">{{ $program->title }}</h2>
+                        <h2 class="display-heading mt-3 text-xl sm:text-3xl">{{ $program->title }}</h2>
                         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-mist">{{ $program->subtitle }}</p>
                         <div class="mt-4 flex flex-wrap gap-2">
                             <span class="badge border border-cyan-glow/30 bg-cyan-glow/10 text-cyan-glow">
@@ -20,7 +20,8 @@
                             </span>
                             <span class="badge border {{ $program->is_enrollment_open ? 'border-mint/30 bg-mint/10 text-mint' : 'border-red-500/30 bg-red-500/10 text-red-400' }}">
                                 <x-icon name="{{ $program->is_enrollment_open ? 'unlock' : 'lock' }}" class="h-3 w-3" />
-                                {{ $program->is_enrollment_open ? 'Open for enrollment' : 'Enrollment closed' }}
+                                <span class="sm:hidden">{{ $program->is_enrollment_open ? 'Open' : 'Closed' }}</span>
+                                <span class="hidden sm:inline">{{ $program->is_enrollment_open ? 'Open for enrollment' : 'Enrollment closed' }}</span>
                             </span>
                         </div>
                     </div>
@@ -65,7 +66,7 @@
                     <div class="border-t border-tech-border px-8 py-6">
                         <h3 class="tech-label text-cyan-glow">Available Batches</h3>
                         <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                            @foreach ($program->batches->whereIn('status', ['upcoming', 'ongoing']) as $batch)
+                            @foreach ($program->batches as $batch)
                                 <div class="flex items-start gap-4 rounded-xl border border-tech-border bg-void/50 px-5 py-4">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-mint/30 bg-mint/10">
                                         <x-icon name="calendar-days" class="h-5 w-5 text-mint" />

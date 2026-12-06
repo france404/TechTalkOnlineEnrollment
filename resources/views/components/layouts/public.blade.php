@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="TechTalk Online Enrollment System — Professional Mobile Phone Repair Training. Apple & Android Masterclass, Board Level Repair Training.">
 
@@ -19,10 +19,10 @@
 
     {{-- Navigation --}}
     <nav class="fixed top-0 inset-x-0 z-50 border-b border-tech-border/60 bg-void/80 backdrop-blur-xl">
-        <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-5 lg:px-8">
             <a href="{{ route('public.home') }}" class="group flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <x-logo class="h-8 w-8 shrink-0 rounded-lg border border-mint/40 shadow-mint sm:h-9 sm:w-9" />
-                <span class="font-display text-xl font-bold tracking-tight sm:text-2xl">
+                <span class="font-display text-lg font-bold tracking-tight sm:text-2xl">
                     <span class="text-starlight">Tech</span><span class="text-mint glow-text">Talk</span>
                 </span>
             </a>
@@ -65,13 +65,13 @@
         @include('partials.mobile-nav')
     </nav>
 
-    <main class="pt-[72px]">
+    <main class="pt-16 sm:pt-[72px]">
         {{ $slot }}
     </main>
 
     {{-- Footer --}}
     <footer class="border-t border-tech-border bg-abyss">
-        <div class="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-5 sm:py-14 lg:px-8">
             <div @class([
                 'grid gap-10 md:grid-cols-2',
                 'lg:grid-cols-5' => $footerSponsors->isNotEmpty(),

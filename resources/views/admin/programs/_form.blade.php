@@ -12,12 +12,11 @@
 </fieldset>
 
 <fieldset class="mt-8">
-    <legend class="tech-label text-mint">Fees & Slots</legend>
+    <legend class="tech-label text-mint">Fees &amp; Deadlines</legend>
+    <p class="mt-2 text-xs text-mist">Slot capacity is managed per batch under Batches &amp; Schedules — not on the program.</p>
     <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <x-ui.input label="Regular Fee (PHP)" name="fee" type="number" required :value="$program?->fee" placeholder="20000" />
         <x-ui.input label="Early Bird Fee (PHP)" name="early_bird_fee" type="number" required :value="$program?->early_bird_fee" placeholder="15000" />
-        <x-ui.input label="Max Slots" name="max_slots" type="number" required :value="$program?->max_slots" placeholder="30" />
-        <x-ui.input label="Early Bird Slots" name="early_bird_slots" type="number" required :value="$program?->early_bird_slots" placeholder="10" />
         <x-ui.input label="Enrollment Deadline" name="enrollment_deadline" type="date" :value="$program?->enrollment_deadline?->format('Y-m-d')" />
         <x-ui.input label="Early Bird Deadline" name="early_bird_deadline" type="date" :value="$program?->early_bird_deadline?->format('Y-m-d')" />
     </div>

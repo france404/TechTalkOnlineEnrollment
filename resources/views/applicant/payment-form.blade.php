@@ -9,6 +9,7 @@
                     <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mist">
                         <span class="font-tech tracking-wider text-mint">{{ $enrollment->reference_number }}</span>
                         <span>Fee due: <span class="font-semibold text-starlight">PHP {{ number_format((float) $enrollment->fee_amount) }}</span></span>
+                        <span>Remaining: <span class="font-semibold text-starlight">PHP {{ number_format($enrollment->remainingPayableAmount()) }}</span></span>
                     </p>
                 </div>
                 <a href="{{ route('applicant.payments.index') }}" class="btn-ghost shrink-0 !px-5 !py-2.5 !text-sm">
@@ -24,10 +25,10 @@
             <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-mist">{{ setting('payment_instructions') }}</p>
         </div>
 
-        {{-- Channels --}}
+        {{-- Channels (GCash only) --}}
         <div class="mt-6 grid gap-3 sm:grid-cols-2">
             @foreach (payment_methods() as $method)
-                <div class="flex items-center gap-4 rounded-xl border border-tech-border bg-abyss px-4 py-3.5">
+                <div class="flex items-center gap-4 rounded-xl border border-mint/40 bg-mint/5 px-4 py-3.5">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-mint/30 bg-mint/10">
                         <x-icon name="credit-card" class="h-5 w-5 text-mint" />
                     </span>
@@ -47,17 +48,23 @@
             <fieldset>
                 <legend class="tech-label text-mint">Payment Details</legend>
                 <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                    <x-ui.select label="Payment Method" name="payment_method" required placeholder="Select channel used"
+                    <x-ui.select label="Payment Method" name="payment_method" required
+                                 :value="\App\Models\Payment::METHOD_GCASH"
                                  :options="collect(payment_methods())->mapWithKeys(fn ($method) => [$method['name'] => $method['name']])->all()" />
                     <x-ui.input label="Payer Name" name="payer_name" required
                                 :value="auth()->user()->full_name"
                                 placeholder="Name of the person who paid" />
-                    <x-ui.input label="Reference / Transaction Number" name="payer_reference" required
-                                placeholder="e.g. GCash ref no., bank slip no."
-                                hint="Found on your payment receipt or app history." />
-                    <x-ui.input label="Amount Paid (PHP)" name="amount" type="number" required
-                                :value="old('amount', number_format((float) $enrollment->fee_amount, 2, '.', ''))"
-                                hint="Fee due: PHP {{ number_format((float) $enrollment->fee_amount) }}" />
+                    <x-ui.input label="GCash Reference Number" name="payer_reference" required
+                                placeholder="e.g. 1048100712000"
+                                filter="digits"
+                                :maxlength="\App\Models\Payment::GCASH_REFERENCE_LENGTH"
+                                pattern="[0-9]{13}"
+                                hint="Exactly 13 digits only. Each reference can only be used once." />
+                    <x-ui.select label="Amount Paid (PHP)" name="amount" required
+                                 :value="old('amount', array_key_first($amountOptions))"
+                                 :options="$amountOptions"
+                                 placeholder="Select amount"
+                                 hint="Pay the remaining balance to complete your training fee. Remaining: PHP {{ number_format($enrollment->remainingPayableAmount()) }}" />
                     <div class="sm:col-span-2">
                         <x-ui.textarea label="Remarks (optional)" name="remarks"
                                        placeholder="Anything the admissions team should know about your payment" />
@@ -79,8 +86,8 @@
                 TechTalk will never ask for your payment through unofficial channels. Your payment is only official once verified by the admissions team and an acknowledgment receipt is issued.
             </p>
 
-            <div class="mt-8 flex items-center justify-between border-t border-tech-border pt-7">
-                <p class="text-xs text-mist">Payments are verified within 1-2 business days.</p>
+            <div class="form-actions">
+                <p class="hidden text-xs text-mist sm:block">Payments are verified within 1-2 business days.</p>
                 <x-ui.confirm
                     title="Submit this payment?"
                     message="The admissions team will review your proof of payment within 1-2 business days. Make sure the amount and receipt are correct."
@@ -89,7 +96,7 @@
                     tone="primary"
                 >
                     <x-slot:trigger>
-                        <button type="button" class="btn-primary">
+                        <button type="button" class="btn-primary w-full sm:w-auto">
                             <x-icon name="send" class="h-4.5 w-4.5" />
                             SUBMIT PAYMENT
                         </button>

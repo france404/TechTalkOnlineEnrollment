@@ -20,9 +20,9 @@ class PaymentFactory extends Factory
         return [
             'enrollment_id' => Enrollment::factory(),
             'reference_number' => 'PAY-'.now()->format('Ymd').'-'.strtoupper(Str::random(6)),
-            'payment_method' => fake()->randomElement(['GCash', 'Maya', 'BDO', 'BPI']),
+            'payment_method' => Payment::METHOD_GCASH,
             'payer_name' => fake()->name(),
-            'payer_reference' => fake()->optional()->numerify('############'),
+            'payer_reference' => fake()->unique()->numerify('#############'),
             'amount' => 15000.00,
             'status' => Payment::STATUS_PENDING_VERIFICATION,
             'remarks' => null,

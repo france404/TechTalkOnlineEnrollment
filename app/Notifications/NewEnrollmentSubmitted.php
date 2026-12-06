@@ -3,15 +3,11 @@
 namespace App\Notifications;
 
 use App\Models\Enrollment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewEnrollmentSubmitted extends Notification implements ShouldQueue
+class NewEnrollmentSubmitted extends Notification
 {
-    use Queueable;
-
     public function __construct(public Enrollment $enrollment) {}
 
     /**
@@ -33,6 +29,8 @@ class NewEnrollmentSubmitted extends Notification implements ShouldQueue
             'applicant' => $this->enrollment->user->full_name,
             'program' => $this->enrollment->program->title,
             'type' => $this->enrollment->enrollment_type,
+            'title' => 'New Enrollment',
+            'icon' => 'file-text',
             'message' => "New enrollment application from {$this->enrollment->user->full_name} ({$this->enrollment->reference_number}).",
             'url' => route('admin.enrollments.show', $this->enrollment),
         ];

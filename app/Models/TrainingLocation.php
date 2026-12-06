@@ -44,4 +44,32 @@ class TrainingLocation extends Model
     {
         return $query->where('is_active', true);
     }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('name');
+    }
+
+    /**
+     * Options for applicant enrollment dropdowns.
+     *
+     * @return array<int, string>
+     */
+    public static function activeOptions(): array
+    {
+        return static::query()
+            ->active()
+            ->ordered()
+            ->get()
+            ->mapWithKeys(function (self $location): array {
+                $label = $location->name;
+
+                if ($location->region_label !== '') {
+                    $label .= ' — '.$location->region_label;
+                }
+
+                return [$location->id => $label];
+            })
+            ->all();
+    }
 }

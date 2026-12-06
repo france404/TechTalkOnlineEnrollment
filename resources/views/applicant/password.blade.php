@@ -27,7 +27,7 @@
                 </p>
             </div>
 
-            <div class="mt-8 flex items-center justify-between border-t border-tech-border pt-7">
+            <div class="form-actions">
                 <a href="{{ route('applicant.profile') }}" class="btn-ghost !px-5 !py-2.5 !text-sm">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     BACK TO PROFILE

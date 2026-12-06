@@ -1,17 +1,17 @@
 <x-layouts.portal :pageTitle="'My Enrollment'">
     <section class="rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex flex-col gap-4 border-b border-tech-border px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+        <div class="flex flex-col gap-4 border-b border-tech-border px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="min-w-0">
                 <h2 class="font-display text-lg font-bold uppercase text-starlight">Enrollment Applications</h2>
                 <p class="mt-1 text-xs text-mist">All applications you have submitted to TechTalk.</p>
             </div>
-            <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary !px-5 !py-2.5 !text-sm">
+            <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                 <x-icon name="zap" class="h-4 w-4" />
                 NEW APPLICATION
             </a>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="tech-table min-w-[760px]">
                 <thead>
                     <tr>

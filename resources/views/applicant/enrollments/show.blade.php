@@ -1,15 +1,15 @@
 <x-layouts.portal :pageTitle="'Enrollment '.$enrollment->reference_number">
     {{-- Header --}}
-    <section class="relative overflow-hidden rounded-2xl border border-tech-border bg-abyss tech-grid px-8 py-8">
+    <section class="relative overflow-hidden rounded-2xl border border-tech-border bg-abyss tech-grid px-4 py-6 sm:px-8 sm:py-8">
         <div class="circuit-bg pointer-events-none absolute inset-0"></div>
-        <div class="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <span class="tech-label rounded-full border border-mint/40 bg-mint/10 px-4 py-1.5 text-mint">{{ $enrollment->reference_number }}</span>
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="tech-label max-w-full break-all rounded-full border border-mint/40 bg-mint/10 px-3 py-1.5 text-mint sm:px-4">{{ $enrollment->reference_number }}</span>
                     <x-status-badge :status="$enrollment->status" />
                     <x-payment-badge :status="$enrollment->payment_status" />
                 </div>
-                <h2 class="display-heading mt-4 text-3xl sm:text-4xl">{{ $enrollment->program->title }}</h2>
+                <h2 class="display-heading mt-4 text-2xl sm:text-4xl">{{ $enrollment->program->title }}</h2>
                 <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-mist">
                     <span class="inline-flex items-center gap-1.5">
                         <x-icon name="calendar" class="h-3.5 w-3.5 text-mint" />
@@ -22,19 +22,19 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap gap-3">
+            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
                 @if ($enrollment->isConfirmed())
-                    <a href="{{ route('applicant.enrollments.confirmation', $enrollment) }}" class="btn-primary !px-5 !py-2.5 !text-sm">
+                    <a href="{{ route('applicant.enrollments.confirmation', $enrollment) }}" class="btn-primary w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                         <x-icon name="file-check-2" class="h-4 w-4" />
                         VIEW CONFIRMATION
                     </a>
                 @elseif ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_UNPAID && ! in_array($enrollment->status, [\App\Models\Enrollment::STATUS_REJECTED, \App\Models\Enrollment::STATUS_CANCELLED]))
-                    <a href="{{ route('applicant.payments.create', $enrollment) }}" class="btn-primary !px-5 !py-2.5 !text-sm">
+                    <a href="{{ route('applicant.payments.create', $enrollment) }}" class="btn-primary w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                         <x-icon name="credit-card" class="h-4 w-4" />
                         SUBMIT PAYMENT
                     </a>
                 @endif
-                <a href="{{ route('applicant.enrollments.index') }}" class="btn-ghost !px-5 !py-2.5 !text-sm">
+                <a href="{{ route('applicant.enrollments.index') }}" class="btn-ghost w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                     <x-icon name="arrow-left" class="h-4 w-4" />
                     ALL APPLICATIONS
                 </a>
@@ -43,7 +43,7 @@
     </section>
 
     {{-- Tracker --}}
-    <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-8">
+    <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-4 sm:p-8">
         <h3 class="tech-label text-cyan-glow">Enrollment Tracker</h3>
         <ol class="mt-6 grid gap-6 sm:grid-cols-5">
             @foreach ($enrollment->trackerSteps() as $index => $trackerStep)
@@ -162,7 +162,7 @@
                 <x-icon name="arrow-right" class="h-3.5 w-3.5" />
             </a>
         </div>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="tech-table min-w-[640px]">
                 <thead>
                     <tr>

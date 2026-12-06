@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ApplicantProfile;
+use App\Models\TrainingLocation;
 use App\Models\TrainingProgram;
 use App\Models\User;
 use App\Services\EnrollmentWizard;
@@ -99,6 +100,7 @@ class EnrollmentStepTwoTechnicianKnowledgeTest extends TestCase
         return [
             'training_program_id' => $programId,
             'enrollment_type' => 'regular',
+            'training_location_id' => TrainingLocation::factory()->create()->id,
             'previous_repair_experience' => 'none',
             'technician_knowledge' => $technicianKnowledge,
             'occupation' => 'Student',

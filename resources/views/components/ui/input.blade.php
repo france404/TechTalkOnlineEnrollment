@@ -10,6 +10,9 @@
     'inputmode' => null,
     'pattern' => null,
     'maxlength' => null,
+    'min' => null,
+    'max' => null,
+    'step' => null,
     'filter' => null,
 ])
 
@@ -35,10 +38,13 @@
             @if ($inputmode || $filter === 'digits') inputmode="{{ $inputmode ?? 'numeric' }}" @endif
             @if ($pattern) pattern="{{ $pattern }}" @endif
             @if ($maxlength) maxlength="{{ $maxlength }}" @endif
+            @if ($min !== null) min="{{ $min }}" @endif
+            @if ($max !== null) max="{{ $max }}" @endif
+            @if ($step !== null) step="{{ $step }}" @endif
             @if ($filter === 'letters')
                 oninput="this.value = this.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿÑñ\s.'\-]/g, '')"
             @elseif ($filter === 'digits')
-                oninput="this.value = this.value.replace(/\D/g, '')"
+                oninput="this.value = this.value.replace(/\D/g, ''){{ $maxlength ? '.slice(0, '.$maxlength.')' : '' }}"
             @endif
             class="form-input @error($name) border-red-500/60 @enderror"
         />

@@ -11,7 +11,7 @@
                     How to <span class="gradient-text glow-text">Enroll</span>
                 </h1>
                 <p class="mt-6 max-w-2xl text-base leading-relaxed text-mist">
-                    The entire enrollment process happens online. Create an account, complete the 5-step application, upload your payment proof, and get verified — all from the TechTalk portal.
+                    The entire enrollment process happens online. Create an account, complete the 4-step application, upload your payment proof, and get verified — all from the TechTalk portal.
                 </p>
             </div>
         </div>
@@ -23,8 +23,7 @@
             <ol class="relative space-y-10 border-l-2 border-tech-border pl-8 sm:pl-10">
                 @foreach ([
                     ['user-plus', 'Create Your Account', 'Register with your active email address and mobile number. Your email becomes your login credential for the TechTalk portal.', route('register')],
-                    ['clipboard-list', 'Complete the Application', 'Fill out the 5-step enrollment form: personal information, training details, document requirements, payment information, and review.', null],
-                    ['upload-cloud', 'Upload Your Documents', 'Attach your 2x2 picture, valid ID, and an optional supporting document. Files are stored securely and only visible to the admissions team.', null],
+                    ['clipboard-list', 'Complete the Application', 'Fill out the 4-step enrollment form: personal information, training details, payment information, and review.', null],
                     ['credit-card', 'Pay the Training Fee', "Send your fee to any official TechTalk payment channel — GCash, Maya, or bank transfer — then upload your proof of payment.", null],
                     ['badge-check', 'Get Verified & Confirmed', 'The admissions team verifies your payment within 1-2 business days. Once approved, your slot is reserved and your enrollment is confirmed.', null],
                 ] as $index => [$icon, $title, $description, $cta])

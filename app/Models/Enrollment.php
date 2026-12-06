@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enrollment extends Model
 {
@@ -69,6 +70,7 @@ class Enrollment extends Model
         'user_id',
         'training_program_id',
         'training_batch_id',
+        'training_location_id',
         'reference_number',
         'enrollment_type',
         'status',
@@ -116,6 +118,11 @@ class Enrollment extends Model
         return $this->belongsTo(TrainingBatch::class, 'training_batch_id');
     }
 
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(TrainingLocation::class, 'training_location_id');
+    }
+
     public function requirements(): HasMany
     {
         return $this->hasMany(EnrollmentRequirement::class);
@@ -136,11 +143,51 @@ class Enrollment extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function certificate(): HasOne
+    {
+        return $this->hasOne(Certificate::class);
+    }
+
     public function verifiedPaymentsTotal(): float
     {
         return (float) $this->payments()
             ->where('status', Payment::STATUS_VERIFIED)
             ->sum('amount');
+    }
+
+    public function pendingPaymentsTotal(): float
+    {
+        return (float) $this->payments()
+            ->where('status', Payment::STATUS_PENDING_VERIFICATION)
+            ->sum('amount');
+    }
+
+    /**
+     * Amount still owed after verified payments only.
+     */
+    public function remainingBalance(): float
+    {
+        return max(0, round((float) $this->fee_amount - $this->verifiedPaymentsTotal(), 2));
+    }
+
+    /**
+     * Amount the applicant may still submit (fee minus verified and pending).
+     */
+    public function remainingPayableAmount(): float
+    {
+        return max(
+            0,
+            round((float) $this->fee_amount - $this->verifiedPaymentsTotal() - $this->pendingPaymentsTotal(), 2)
+        );
+    }
+
+    public function canSubmitPayment(): bool
+    {
+        if (in_array($this->status, [self::STATUS_REJECTED, self::STATUS_CANCELLED], true)) {
+            return false;
+        }
+
+        return $this->remainingPayableAmount() > 0.009;
     }
 
     public function syncPaymentStatusFromPayments(): void
@@ -186,10 +233,21 @@ class Enrollment extends Model
         return $this->status === self::STATUS_APPROVED;
     }
 
+    /**
+     * Confirmed once the application is approved and a verified payment
+     * has been recorded (full payment or verified down payment).
+     */
     public function isConfirmed(): bool
     {
-        return $this->status === self::STATUS_APPROVED
-            && $this->payment_status === self::PAYMENT_VERIFIED;
+        if ($this->status !== self::STATUS_APPROVED) {
+            return false;
+        }
+
+        return in_array($this->payment_status, [
+            self::PAYMENT_VERIFIED,
+            self::PAYMENT_PARTIALLY_PAID,
+        ], true)
+            || $this->verifiedPaymentsTotal() + 0.009 >= (float) Payment::MINIMUM_DOWN_PAYMENT;
     }
 
     /**
@@ -204,6 +262,7 @@ class Enrollment extends Model
         $paymentStage = in_array($this->payment_status, [
             self::PAYMENT_PENDING_VERIFICATION,
             self::PAYMENT_PARTIALLY_PAID,
+            self::PAYMENT_VERIFIED,
         ], true) || $this->payments()->exists();
         $approved = $this->status === self::STATUS_APPROVED;
         $confirmed = $this->isConfirmed();
@@ -211,14 +270,10 @@ class Enrollment extends Model
         $steps = [
             ['label' => 'Application Submitted', 'complete' => $submitted, 'active' => ! $submitted],
             ['label' => 'Under Review', 'complete' => $underReview || $approved, 'active' => $submitted && ! $underReview && ! $approved],
-            ['label' => 'Payment Verification', 'complete' => $paymentStage || $confirmed, 'active' => $underReview && ! $paymentStage && ! $confirmed],
-            ['label' => 'Approved', 'complete' => $approved, 'active' => false],
-            ['label' => 'Enrollment Confirmed', 'complete' => $confirmed, 'active' => false],
+            ['label' => 'Payment Verification', 'complete' => $paymentStage || $confirmed, 'active' => ($underReview || $approved) && ! $paymentStage && ! $confirmed],
+            ['label' => 'Approved', 'complete' => $approved, 'active' => $paymentStage && ! $approved],
+            ['label' => 'Enrollment Confirmed', 'complete' => $confirmed, 'active' => $approved && ! $confirmed],
         ];
-
-        if ($approved && ! $confirmed) {
-            $steps[3]['active'] = true;
-        }
 
         return $steps;
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\TrainingBatch;
+use App\Support\SidebarBadges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,13 +25,15 @@ class NotificationController extends Controller
 
     public function read(Request $request, string $id): RedirectResponse
     {
-        $notification = $request->user()->notifications()->where('id', $id)->first();
+        $user = $request->user();
+        $notification = $user->notifications()->where('id', $id)->first();
 
         if ($notification === null) {
             abort(404);
         }
 
         $notification->markAsRead();
+        SidebarBadges::forgetUnreadCount($user->id);
 
         $url = $notification->data['url'] ?? route('applicant.notifications');
 
@@ -39,7 +42,10 @@ class NotificationController extends Controller
 
     public function readAll(Request $request): RedirectResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $user = $request->user();
+        $user->load('unreadNotifications');
+        $user->unreadNotifications->markAsRead();
+        SidebarBadges::forgetUnreadCount($user->id);
 
         return redirect()->route('applicant.notifications')
             ->with('success', 'All notifications marked as read.');
@@ -57,13 +63,41 @@ class NotificationController extends Controller
             ->pluck('training_batch_id')
             ->filter();
 
-        $myBatches = TrainingBatch::with('program')
+        $myBatches = TrainingBatch::query()
+            ->select([
+                'id',
+                'training_program_id',
+                'code',
+                'name',
+                'start_date',
+                'end_date',
+                'schedule',
+                'venue',
+                'capacity',
+                'status',
+                'is_accepting_enrollments',
+            ])
+            ->with('program:id,title')
             ->withCount('approvedEnrollments')
             ->whereIn('id', $myBatchIds)
             ->orderBy('start_date')
             ->get();
 
-        $openBatches = TrainingBatch::with('program')
+        $openBatches = TrainingBatch::query()
+            ->select([
+                'id',
+                'training_program_id',
+                'code',
+                'name',
+                'start_date',
+                'end_date',
+                'schedule',
+                'venue',
+                'capacity',
+                'status',
+                'is_accepting_enrollments',
+            ])
+            ->with('program:id,title')
             ->withCount('approvedEnrollments')
             ->whereIn('status', [TrainingBatch::STATUS_UPCOMING, TrainingBatch::STATUS_ONGOING])
             ->where('is_accepting_enrollments', true)

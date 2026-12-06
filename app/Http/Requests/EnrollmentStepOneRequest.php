@@ -40,8 +40,8 @@ class EnrollmentStepOneRequest extends FormRequest
             'region' => ['required', 'string', Rule::in(array_keys(ApplicantProfile::REGIONS))],
             'contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
             'email' => ['required', 'email'],
-            'emergency_contact_person' => ['required', 'string', 'max:150', 'regex:/^[\p{L}\s.\'\-]+$/u'],
-            'emergency_contact_number' => ['required', 'string', 'regex:/^09\d{9}$/'],
+            'emergency_contact_person' => ['nullable', 'string', 'max:150', 'regex:/^[\p{L}\s.\'\-]+$/u'],
+            'emergency_contact_number' => ['nullable', 'string', 'regex:/^09\d{9}$/'],
         ];
     }
 
@@ -71,8 +71,8 @@ class EnrollmentStepOneRequest extends FormRequest
             'middle_name' => trim((string) $this->input('middle_name')) ?: null,
             'last_name' => trim((string) $this->input('last_name')),
             'contact_number' => preg_replace('/\D+/', '', (string) $this->input('contact_number')),
-            'emergency_contact_number' => preg_replace('/\D+/', '', (string) $this->input('emergency_contact_number')),
-            'emergency_contact_person' => trim((string) $this->input('emergency_contact_person')),
+            'emergency_contact_number' => preg_replace('/\D+/', '', (string) $this->input('emergency_contact_number')) ?: null,
+            'emergency_contact_person' => trim((string) $this->input('emergency_contact_person')) ?: null,
         ]);
     }
 }
