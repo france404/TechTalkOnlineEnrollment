@@ -14,7 +14,7 @@ FROM php:8.5-fpm-alpine
 RUN apk add --no-cache bash nginx supervisor libpq libzip icu-libs freetype libjpeg-turbo libpng \
  && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev libzip-dev icu-dev freetype-dev libjpeg-turbo-dev libpng-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
- && docker-php-ext-install pdo_pgsql pdo_mysql intl zip opcache gd \
+ && docker-php-ext-install pdo_pgsql pdo_mysql intl zip gd \
  && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
