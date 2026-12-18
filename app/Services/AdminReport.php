@@ -6,6 +6,7 @@ use App\Models\Enrollment;
 use App\Models\Payment;
 use App\Models\TrainingBatch;
 use App\Models\User;
+use App\Support\SqlDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -139,21 +140,21 @@ class AdminReport
 
         $enrollmentStats = Enrollment::query()
             ->whereBetween('created_at', [$rangeStart, $rangeEnd])
-            ->selectRaw('YEAR(created_at) as year')
-            ->selectRaw('MONTH(created_at) as month')
+            ->selectRaw(SqlDate::year('created_at').' as year')
+            ->selectRaw(SqlDate::month('created_at').' as month')
             ->selectRaw('COUNT(*) as total')
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as approved', [Enrollment::STATUS_APPROVED])
-            ->groupByRaw('YEAR(created_at), MONTH(created_at)')
+            ->groupByRaw(SqlDate::year('created_at').', '.SqlDate::month('created_at'))
             ->get()
             ->keyBy(fn ($row): string => sprintf('%04d-%02d', (int) $row->year, (int) $row->month));
 
         $revenueByMonth = Payment::query()
             ->where('status', Payment::STATUS_VERIFIED)
             ->whereBetween('created_at', [$rangeStart, $rangeEnd])
-            ->selectRaw('YEAR(created_at) as year')
-            ->selectRaw('MONTH(created_at) as month')
+            ->selectRaw(SqlDate::year('created_at').' as year')
+            ->selectRaw(SqlDate::month('created_at').' as month')
             ->selectRaw('SUM(amount) as revenue')
-            ->groupByRaw('YEAR(created_at), MONTH(created_at)')
+            ->groupByRaw(SqlDate::year('created_at').', '.SqlDate::month('created_at'))
             ->get()
             ->keyBy(fn ($row): string => sprintf('%04d-%02d', (int) $row->year, (int) $row->month));
 

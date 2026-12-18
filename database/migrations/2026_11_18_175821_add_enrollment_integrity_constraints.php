@@ -20,6 +20,23 @@ return new class extends Migration
             $table->unique(['training_program_id', 'title'], 'course_modules_program_title_unique');
         });
 
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement("
+                ALTER TABLE enrollments
+                ADD COLUMN active_enrollment_key VARCHAR(64)
+                    GENERATED ALWAYS AS (
+                        CASE
+                            WHEN status NOT IN ('cancelled', 'rejected')
+                            THEN user_id::text || '-' || training_program_id::text
+                            ELSE NULL
+                        END
+                    ) STORED
+            ");
+            DB::statement('CREATE UNIQUE INDEX enrollments_active_enrollment_key_unique ON enrollments (active_enrollment_key)');
+
+            return;
+        }
+
         // MySQL equivalent of a partial unique index: generated column is NULL for
         // cancelled/rejected enrollments so multiple inactive rows are allowed.
         DB::statement("
@@ -41,7 +58,12 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement('ALTER TABLE enrollments DROP INDEX enrollments_active_enrollment_key_unique, DROP COLUMN active_enrollment_key');
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('DROP INDEX IF EXISTS enrollments_active_enrollment_key_unique');
+            DB::statement('ALTER TABLE enrollments DROP COLUMN IF EXISTS active_enrollment_key');
+        } else {
+            DB::statement('ALTER TABLE enrollments DROP INDEX enrollments_active_enrollment_key_unique, DROP COLUMN active_enrollment_key');
+        }
 
         Schema::table('course_modules', function (Blueprint $table) {
             $table->dropUnique('course_modules_program_title_unique');

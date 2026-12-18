@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\TrainingBatch;
 use App\Models\TrainingProgram;
 use App\Models\User;
+use App\Support\SqlDate;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -37,8 +38,8 @@ class DashboardController extends Controller
 
         $countsByMonth = Enrollment::query()
             ->whereYear('created_at', now()->year)
-            ->selectRaw('MONTH(created_at) as month, COUNT(*) as total')
-            ->groupByRaw('MONTH(created_at)')
+            ->selectRaw(SqlDate::month('created_at').' as month, COUNT(*) as total')
+            ->groupByRaw(SqlDate::month('created_at'))
             ->pluck('total', 'month');
 
         $monthlyLabels = [];

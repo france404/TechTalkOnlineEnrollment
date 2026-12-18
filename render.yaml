@@ -1,0 +1,41 @@
+databases:
+  - name: techtalk-db
+    plan: free
+    databaseName: techtalk
+    user: techtalk
+
+services:
+  - type: web
+    name: techtalk-online-enrollment
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: TechTalk Online Enrollment
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: techtalk-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: LOGIN_OTP_ENABLED
+        value: "false"
+      - key: MAIL_MAILER
+        value: log
