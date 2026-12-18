@@ -17,15 +17,6 @@
                 </select>
             </div>
             <div>
-                <label for="payment_status" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-mist">Payment</label>
-                <select id="payment_status" name="payment_status" class="form-input appearance-none">
-                    <option value="">All payment statuses</option>
-                    @foreach (\App\Models\Enrollment::PAYMENT_STATUSES as $paymentStatus => $paymentLabel)
-                        <option value="{{ $paymentStatus }}" @selected(request('payment_status') === $paymentStatus)>{{ $paymentLabel }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
                 <label for="program" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-mist">Program</label>
                 <select id="program" name="program" class="form-input appearance-none">
                     <option value="">All programs</option>
@@ -68,7 +59,6 @@
                         <th>Batch</th>
                         <th>Type</th>
                         <th>Status</th>
-                        <th>Payment</th>
                         <th class="text-right">Actions</th>
                     </tr>
                 </thead>
@@ -94,7 +84,6 @@
                                 </span>
                             </td>
                             <td><x-status-badge :status="$enrollment->status" /></td>
-                            <td><x-payment-badge :status="$enrollment->payment_status" /></td>
                             <td>
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.enrollments.show', $enrollment) }}"
@@ -106,7 +95,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-sm text-mist">No enrollments match your filters.</td>
+                            <td colspan="7" class="py-12 text-center text-sm text-mist"><div class="table-empty">No enrollments match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

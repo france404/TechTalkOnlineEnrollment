@@ -8,7 +8,7 @@
             ['check-circle-2', 'Approved', number_format($stats['approved']), 'text-mint', 'border-mint/30', route('admin.enrollments.index', ['status' => 'approved'])],
         ] as [$icon, $label, $value, $textColor, $borderColor, $href])
             <a href="{{ $href }}" class="neon-card block rounded-2xl p-6 transition-all hover:border-mint/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint/50">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg border {{ $borderColor }} bg-void">
                         <x-icon :name="$icon" class="h-5 w-5 {{ $textColor }}" />
                     </span>
@@ -19,15 +19,13 @@
         @endforeach
     </section>
 
-    <section class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="mt-4 grid gap-4 sm:grid-cols-2">
         @foreach ([
-            ['wallet', 'Verified Revenue', 'PHP '.number_format($stats['total_revenue'], 2), 'text-mint', route('admin.payments.index', ['status' => 'verified'])],
-            ['badge-check', 'Verified Payments', number_format($stats['verified_payments']), 'text-lime-pop', route('admin.payments.index', ['status' => 'verified'])],
             ['users', 'Available Slots', number_format($stats['available_slots']), 'text-cyan-glow', route('admin.batches.index')],
             ['x-circle', 'Rejected', number_format($stats['rejected']), 'text-red-400', route('admin.enrollments.index', ['status' => 'rejected'])],
         ] as [$icon, $label, $value, $textColor, $href])
             <a href="{{ $href }}" class="block rounded-2xl border border-tech-border bg-carbon/50 p-6 transition-all hover:border-mint/40 hover:bg-carbon/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint/50">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-xs font-semibold uppercase tracking-wider text-mist">{{ $label }}</p>
                     <x-icon :name="$icon" class="h-4.5 w-4.5 {{ $textColor }}" />
                 </div>
@@ -39,7 +37,7 @@
     {{-- Charts --}}
     <section class="mt-8 grid gap-6 lg:grid-cols-3">
         <div class="rounded-2xl border border-tech-border bg-abyss p-6 lg:col-span-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Monthly Enrollments</h3>
                 <span class="tech-label text-mist">{{ now()->year }}</span>
             </div>
@@ -56,10 +54,10 @@
         </div>
     </section>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+    <div class="mt-8 grid gap-6">
         {{-- Recent applicants --}}
         <section class="rounded-2xl border border-tech-border bg-abyss">
-            <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tech-border px-4 py-5 sm:px-6">
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Recent Applicants</h3>
                 <a href="{{ route('admin.applicants.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
                     View all
@@ -85,7 +83,7 @@
                                         </span>
                                         <span class="min-w-0">
                                             <span class="block truncate text-sm font-semibold text-starlight">{{ $applicant->full_name }}</span>
-                                            <span class="block truncate text-xs text-mist">{{ $applicant->email }}</span>
+                                            <span class="block break-email text-xs text-mist">{{ $applicant->email }}</span>
                                         </span>
                                     </a>
                                 </td>
@@ -97,51 +95,7 @@
                                 <td class="text-right text-sm text-mist">{{ $applicant->enrollments_count }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="3" class="py-8 text-center text-sm text-mist">No applicants yet.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        {{-- Recent payments --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss">
-            <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
-                <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Recent Payments</h3>
-                <a href="{{ route('admin.payments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
-                    View all
-                    <x-icon name="arrow-right" class="h-3.5 w-3.5" />
-                </a>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="tech-table min-w-[520px]">
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Applicant</th>
-                            <th>Amount</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($recentPayments as $payment)
-                            <tr>
-                                <td>
-                                    <a href="{{ route('admin.payments.show', $payment) }}" class="font-tech text-xs tracking-wider text-cyan-glow transition-colors hover:text-mint">
-                                        {{ $payment->reference_number }}
-                                    </a>
-                                    <p class="mt-0.5 text-xs text-mist">{{ $payment->created_at->format('M j, Y') }}</p>
-                                </td>
-                                <td class="text-sm">{{ $payment->enrollment->user->full_name }}</td>
-                                <td class="text-sm font-semibold">PHP {{ number_format((float) $payment->amount) }}</td>
-                                <td>
-                                    <span class="badge border {{ $payment->status === 'verified' ? 'border-mint/30 bg-mint/10 text-mint' : ($payment->status === 'rejected' ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400') }}">
-                                        {{ $payment->statusLabel() }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4" class="py-8 text-center text-sm text-mist">No payments yet.</td></tr>
+                            <tr><td colspan="3" class="py-8 text-center text-sm text-mist"><div class="table-empty">No applicants yet.</div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -151,8 +105,8 @@
 
     {{-- Upcoming batches --}}
     <section class="mt-8 rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
-            <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Upcoming & Ongoing Batches</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tech-border px-4 py-5 sm:px-6">
+            <h3 class="min-w-0 font-display text-base font-bold uppercase tracking-wide text-starlight">Upcoming & Ongoing Batches</h3>
             <a href="{{ route('admin.batches.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
                 Manage batches
                 <x-icon name="arrow-right" class="h-3.5 w-3.5" />

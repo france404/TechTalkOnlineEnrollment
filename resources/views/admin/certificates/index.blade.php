@@ -59,12 +59,14 @@
                     @empty
                         <tr>
                             <td colspan="6" class="!py-14 text-center">
-                                <p class="font-display text-base font-bold text-starlight">No certificate batches yet</p>
-                                <p class="mt-1 text-sm text-mist">Select a training batch with approved students to start generating certificates.</p>
-                                <a href="{{ route('admin.certificates.create') }}" class="btn-outline mt-5 !px-5 !py-2.5 !text-sm">
-                                    <x-icon name="plus" class="h-4 w-4" />
-                                    CREATE FIRST BATCH
-                                </a>
+                                <div class="table-empty">
+                                    <p class="font-display text-base font-bold text-starlight">No certificate batches yet</p>
+                                    <p class="mt-1 text-sm text-mist">Select a training batch with approved students to start generating certificates.</p>
+                                    <a href="{{ route('admin.certificates.create') }}" class="btn-outline mt-5 !px-5 !py-2.5 !text-sm">
+                                        <x-icon name="plus" class="h-4 w-4" />
+                                        CREATE FIRST BATCH
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @endforelse

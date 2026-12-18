@@ -70,7 +70,7 @@
                                 <a href="{{ route('admin.applicants.show', $enrollment->user) }}" class="text-sm font-medium transition-colors hover:text-mint">
                                     {{ $enrollment->user->full_name }}
                                 </a>
-                                <p class="mt-0.5 text-xs text-mist">{{ $enrollment->user->email }}</p>
+                                <p class="mt-0.5 break-email text-xs text-mist">{{ $enrollment->user->email }}</p>
                                 <p class="mt-0.5 font-tech text-[10px] tracking-wider text-cyan-glow">{{ $enrollment->reference_number }}</p>
                             </td>
                             <td class="text-sm text-mist">{{ $enrollment->program->title }}</td>
@@ -98,7 +98,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-sm text-mist">No approved enrollments match your filters.</td>
+                            <td colspan="7" class="py-12 text-center text-sm text-mist"><div class="table-empty">No approved enrollments match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

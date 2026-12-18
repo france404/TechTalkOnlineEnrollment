@@ -184,48 +184,17 @@
                     <p class="label">Submitted</p>
                     <p class="value">{{ $enrollment->submitted_at?->format('F j, Y g:i A') ?? '—' }}</p>
                 </td>
-                <td>
-                    <p class="label">Payment Status</p>
-                    <p class="value">{{ $enrollment->paymentStatusLabel() }}</p>
-                </td>
-            </tr>
-            @if ($enrollment->location)
-                <tr>
+                @if ($enrollment->location)
                     <td>
                         <p class="label">Training Location</p>
                         <p class="value">{{ $enrollment->location->name }}</p>
                     </td>
+                @else
                     <td></td>
-                </tr>
-            @endif
+                @endif
+            </tr>
         </table>
     </div>
-
-    @if ($enrollment->payments->isNotEmpty())
-        <div class="section">
-            <p class="muted">Payments on Record</p>
-            <table class="payments" style="margin-top: 8px;">
-                <thead>
-                    <tr>
-                        <th>Reference No.</th>
-                        <th>Method</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($enrollment->payments as $payment)
-                        <tr>
-                            <td><strong>{{ $payment->reference_number }}</strong></td>
-                            <td>{{ $payment->payment_method }}</td>
-                            <td>PHP {{ number_format((float) $payment->amount) }}</td>
-                            <td><strong>{{ $payment->statusLabel() }}</strong></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
 
     <table class="signatures">
         <tr>

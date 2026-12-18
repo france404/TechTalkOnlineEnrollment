@@ -1,8 +1,14 @@
 <x-layouts.portal :pageTitle="'Certificates'">
     <section class="rounded-2xl border border-tech-border bg-abyss">
-        <div class="border-b border-tech-border px-6 py-5">
-            <h2 class="font-display text-lg font-bold uppercase text-starlight">My Certificates</h2>
-            <p class="mt-1 text-xs text-mist">Certificates released after you finish training appear here.</p>
+        <div class="flex flex-col gap-4 border-b border-tech-border px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="font-display text-lg font-bold uppercase text-starlight">My Certificates</h2>
+                <p class="mt-1 text-xs text-mist">Certificates released after you finish training appear here.</p>
+            </div>
+            <a href="{{ route('applicant.testimonial') }}" class="btn-outline w-full !px-5 !py-2.5 !text-sm sm:w-auto">
+                <x-icon name="star" class="h-4 w-4" />
+                TESTIMONIAL
+            </a>
         </div>
 
         <div class="space-y-4 px-6 py-6">
@@ -20,7 +26,7 @@
                                 {{ $certificate->certificateBatch?->trainingBatch?->name ?? 'Training batch' }}
                             </p>
                             <div class="mt-2 flex flex-wrap gap-2">
-                                <span class="badge border border-cyan-glow/30 bg-cyan-glow/10 text-cyan-glow">
+                                <span class="badge max-w-full break-all border border-cyan-glow/30 bg-cyan-glow/10 text-cyan-glow">
                                     {{ $certificate->certificate_number }}
                                 </span>
                                 @if ($certificate->released_at)

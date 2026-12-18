@@ -1,6 +1,6 @@
 <x-layouts.admin :pageTitle="'New Location'">
     <form method="POST" action="{{ route('admin.batches-location.locations.store') }}"
-          class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+          class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         @csrf
 
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

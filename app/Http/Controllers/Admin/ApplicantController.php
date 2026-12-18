@@ -50,7 +50,7 @@ class ApplicantController extends Controller
 
     public function show(User $applicant): View
     {
-        $applicant->load(['profile', 'enrollments.program', 'enrollments.batch', 'enrollments.payments']);
+        $applicant->load(['profile', 'testimonial', 'enrollments.program', 'enrollments.batch', 'enrollments.payments']);
 
         return view('admin.applicants.show', ['applicant' => $applicant]);
     }

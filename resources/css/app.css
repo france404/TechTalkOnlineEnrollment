@@ -38,6 +38,7 @@
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
+        overflow-wrap: break-word;
     }
 
     img,
@@ -105,6 +106,8 @@
 
     /* ---- Panels & cards ---- */
     .glass-panel {
+        min-width: 0;
+        max-width: 100%;
         background: linear-gradient(160deg, rgba(12, 20, 27, 0.85), rgba(8, 15, 21, 0.92));
         border: 1px solid var(--color-tech-border);
         backdrop-filter: blur(14px);
@@ -112,9 +115,21 @@
 
     .neon-card {
         position: relative;
+        min-width: 0;
+        max-width: 100%;
         background: linear-gradient(160deg, rgba(12, 20, 27, 0.9), rgba(8, 15, 21, 0.95));
         border: 1px solid var(--color-tech-border);
         transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .break-email {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        max-width: 100%;
+    }
+
+    .grid > * {
+        min-width: 0;
     }
 
     .neon-card:hover {
@@ -167,6 +182,24 @@
     .table-scroll {
         @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0;
         -webkit-overflow-scrolling: touch;
+        container-type: inline-size;
+    }
+
+    .overflow-x-auto:has(table) {
+        container-type: inline-size;
+    }
+
+    .table-empty {
+        position: sticky;
+        left: 0;
+        display: block;
+        box-sizing: border-box;
+        width: 100cqw;
+        max-width: 100cqw;
+        padding-inline: 0.75rem;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .glow-text {
@@ -227,7 +260,7 @@
 
     /* ---- Forms ---- */
     .form-input {
-        @apply w-full rounded-lg px-4 py-3 text-sm outline-none transition-all duration-200;
+        @apply w-full min-w-0 rounded-lg px-4 py-3 text-base outline-none transition-all duration-200 sm:text-sm;
         background: rgba(5, 9, 13, 0.7);
         border: 1px solid var(--color-tech-border);
         color: var(--color-starlight);
@@ -279,12 +312,15 @@
         color: var(--color-mist);
         border-bottom: 1px solid var(--color-tech-border);
         background: rgba(8, 15, 21, 0.6);
+        white-space: nowrap;
     }
 
     .tech-table tbody td {
         @apply px-4 py-3.5;
         border-bottom: 1px solid rgba(24, 37, 43, 0.6);
         color: var(--color-starlight);
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .tech-table tbody tr {
@@ -297,12 +333,28 @@
 
     /* ---- Status badges ---- */
     .badge {
-        @apply inline-flex max-w-full shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold sm:gap-1.5 sm:px-3 sm:text-xs;
+        @apply inline-flex max-w-full shrink items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap sm:gap-1.5 sm:px-3 sm:text-xs;
+    }
+
+    .badge.break-email,
+    .badge.break-all {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    @media (max-width: 639px) {
+        input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='submit']):not([type='button']):not([type='reset']),
+        select,
+        textarea,
+        .form-input {
+            font-size: 16px !important;
+        }
     }
 
     /* ---- Navigation ---- */
     .nav-link {
-        @apply relative px-1 py-2 text-[13px] font-semibold tracking-widest transition-colors duration-200;
+        @apply relative px-1 py-2 text-[13px] font-semibold tracking-wide transition-colors duration-200;
         color: var(--color-mist);
     }
 

@@ -53,6 +53,36 @@ class AdminNotificationTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+    public function test_opening_an_admin_notification_keeps_the_session_when_the_stored_url_uses_another_host(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $enrollment = Enrollment::factory()->create();
+
+        $admin->notify(new NewEnrollmentSubmitted($enrollment->load(['user', 'program'])));
+
+        $notification = $admin->notifications()->first();
+
+        $this->assertNotNull($notification);
+
+        $data = $notification->data;
+        $data['url'] = 'http://localhost:8000/admin/enrollments/'.$enrollment->id;
+        $notification->forceFill(['data' => $data])->save();
+
+        $response = $this->actingAs($admin)
+            ->get('http://127.0.0.1/admin/notifications/'.$notification->id.'/read');
+
+        $location = (string) $response->headers->get('Location');
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('/admin/enrollments/'.$enrollment->id, $location);
+        $this->assertStringNotContainsString('localhost', (string) parse_url($location, PHP_URL_HOST));
+        $this->assertNotNull($notification->fresh()->read_at);
+
+        $this->actingAs($admin)
+            ->get($location)
+            ->assertOk();
+    }
+
     public function test_admin_layout_shows_notification_button(): void
     {
         $admin = User::factory()->admin()->create();

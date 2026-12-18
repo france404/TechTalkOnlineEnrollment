@@ -36,9 +36,15 @@ class EnrollmentStatusChanged extends Notification implements ShouldQueue
      */
     public function viaConnections(): array
     {
-        return [
+        $connections = [
             'database' => 'sync',
         ];
+
+        if (app()->environment('local')) {
+            $connections['mail'] = 'sync';
+        }
+
+        return $connections;
     }
 
     /**
@@ -55,7 +61,7 @@ class EnrollmentStatusChanged extends Notification implements ShouldQueue
             'title' => 'Enrollment '.$this->enrollment->statusLabel(),
             'icon' => 'file-text',
             'message' => $this->message(),
-            'url' => route('applicant.enrollments.show', $this->enrollment),
+            'url' => route('applicant.enrollments.show', $this->enrollment, false),
         ];
     }
 

@@ -101,7 +101,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-sm text-mist">No training batches match your filters.</td>
+                            <td colspan="8" class="py-12 text-center text-sm text-mist"><div class="table-empty">No training batches match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

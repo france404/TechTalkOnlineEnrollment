@@ -46,7 +46,7 @@
 
         {{-- Edit form --}}
         <form method="POST" action="{{ route('applicant.profile.update') }}" enctype="multipart/form-data"
-              class="mt-6 rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+              class="mt-6 rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
             @method('PUT')
 
@@ -81,7 +81,9 @@
 
             <p class="mt-6 flex items-start gap-3 rounded-xl border border-tech-border bg-void/50 px-4 py-3.5 text-xs leading-relaxed text-mist">
                 <x-icon name="lock" class="mt-0.5 h-4 w-4 shrink-0 text-mint" />
-                Your email address ({{ $user->email }}) cannot be changed here. Contact the administrator at {{ setting('contact_email') }} if you need to update it.
+                <span class="min-w-0 flex-1 break-words">
+                    Your email address (<span class="break-email">{{ $user->email }}</span>) cannot be changed here. Contact the administrator at <span class="break-email">{{ setting('contact_email') }}</span> if you need to update it.
+                </span>
             </p>
 
             <div class="mt-8 flex items-center justify-end border-t border-tech-border pt-7">

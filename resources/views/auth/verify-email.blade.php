@@ -1,6 +1,6 @@
 <x-layouts.auth title="Verify Email">
     <div class="w-full max-w-md">
-        <div class="glass-panel ambient-glow rounded-2xl p-8 sm:p-10">
+        <div class="glass-panel ambient-glow rounded-2xl p-5 sm:p-10">
             <div class="mb-8 text-center">
                 <span class="tech-label text-mint">Account Security</span>
                 <h1 class="display-heading mt-3 text-3xl">Verify Your <span class="gradient-text">Email</span></h1>
@@ -13,7 +13,7 @@
                 </span>
                 <p class="mt-4 text-sm leading-relaxed text-mist">
                     Before proceeding, please check your inbox for the verification link we sent to
-                    <span class="font-semibold text-starlight">{{ $user->email }}</span>.
+                    <span class="break-email font-semibold text-starlight">{{ $user->email }}</span>.
                     If you did not receive the email, you may request a new one below.
                 </p>
 
@@ -47,7 +47,7 @@
 
             <p class="mt-6 text-center text-xs leading-relaxed text-mist/60">
                 Trouble verifying? Contact us at
-                <a href="mailto:{{ setting('contact_email') }}" class="text-mint transition-colors hover:text-lime-pop">{{ setting('contact_email') }}</a>.
+                <a href="mailto:{{ setting('contact_email') }}" class="break-email text-mint transition-colors hover:text-lime-pop">{{ setting('contact_email') }}</a>.
             </p>
         </div>
     </div>

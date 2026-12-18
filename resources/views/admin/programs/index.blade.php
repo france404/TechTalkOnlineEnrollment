@@ -70,8 +70,10 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-12 text-center text-sm text-mist">
-                                No training programs yet.
-                                <a href="{{ route('admin.programs.create') }}" class="text-cyan-glow underline-offset-4 hover:underline">Create the first one</a>.
+                                <div class="table-empty">
+                                    No training programs yet.
+                                    <a href="{{ route('admin.programs.create') }}" class="text-cyan-glow underline-offset-4 hover:underline">Create the first one</a>.
+                                </div>
                             </td>
                         </tr>
                     @endforelse

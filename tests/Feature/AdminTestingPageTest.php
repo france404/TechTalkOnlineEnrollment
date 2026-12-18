@@ -44,8 +44,8 @@ class AdminTestingPageTest extends TestCase
             ->get(route('admin.testing.mock-data'))
             ->assertOk()
             ->assertSee('Generate mock data', false)
-            ->assertSee('Email outbox', false)
-            ->assertSee('Mock data', false);
+            ->assertSee('Mock data', false)
+            ->assertDontSee(route('admin.testing.email-outbox'), false);
     }
 
     public function test_admin_can_view_email_outbox_page(): void

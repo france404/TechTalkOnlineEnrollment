@@ -11,6 +11,22 @@ class EnrollmentConfirmationPdfTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_confirmation_page_directs_payment_to_official_facebook(): void
+    {
+        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $applicant->id,
+        ]);
+
+        $this->actingAs($applicant)
+            ->get(route('applicant.enrollments.confirmation', $enrollment))
+            ->assertOk()
+            ->assertSee('Payment & Faster Review', false)
+            ->assertSee('For payment and a faster review, message our official Facebook account.', false)
+            ->assertSee('MESSAGE US ON FACEBOOK', false)
+            ->assertSee('arrange your payment there.', false);
+    }
+
     public function test_applicant_can_download_confirmation_pdf(): void
     {
         $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);

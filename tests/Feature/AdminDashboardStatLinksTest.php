@@ -22,7 +22,6 @@ class AdminDashboardStatLinksTest extends TestCase
             ->assertSee(route('admin.enrollments.index'), false)
             ->assertSee(route('admin.enrollments.index', ['status' => 'pending,under_review']), false)
             ->assertSee(route('admin.enrollments.index', ['status' => 'approved']), false)
-            ->assertSee(route('admin.payments.index', ['status' => 'verified']), false)
             ->assertSee(route('admin.batches.index'), false)
             ->assertSee(route('admin.enrollments.index', ['status' => 'rejected']), false);
     }

@@ -1,7 +1,7 @@
 <x-layouts.admin :pageTitle="'Batch — '.$batch->name">
     {{-- Edit form --}}
     <form method="POST" action="{{ route('admin.batches.update', $batch) }}"
-          class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+          class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         @csrf
         @method('PUT')
 
@@ -34,7 +34,7 @@
 
     {{-- Enrolled applicants --}}
     <section class="mt-8 overflow-hidden rounded-2xl border border-tech-border bg-abyss">
-        <div class="border-b border-tech-border px-8 py-6">
+        <div class="border-b border-tech-border px-4 py-5 sm:px-8 sm:py-6">
             <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Enrolled Applicants</h3>
             <p class="mt-1 text-xs text-mist">Approved enrollments assigned to this batch.</p>
         </div>
@@ -56,7 +56,7 @@
                                 <a href="{{ route('admin.applicants.show', $enrollment->user) }}" class="text-sm font-medium transition-colors hover:text-mint">
                                     {{ $enrollment->user->full_name }}
                                 </a>
-                                <p class="mt-0.5 text-xs text-mist">{{ $enrollment->user->email }}</p>
+                                <p class="mt-0.5 break-email text-xs text-mist">{{ $enrollment->user->email }}</p>
                             </td>
                             <td>
                                 <a href="{{ route('admin.enrollments.show', $enrollment) }}" class="font-tech text-xs tracking-wider text-cyan-glow transition-colors hover:text-mint">
@@ -75,7 +75,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-12 text-center text-sm text-mist">No enrollments assigned to this batch yet.</td>
+                            <td colspan="4" class="py-12 text-center text-sm text-mist"><div class="table-empty">No enrollments assigned to this batch yet.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

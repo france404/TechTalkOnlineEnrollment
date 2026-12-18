@@ -1,6 +1,6 @@
 <x-layouts.auth title="Reset Password">
     <div class="w-full max-w-md">
-        <div class="glass-panel ambient-glow rounded-2xl p-8 sm:p-10">
+        <div class="glass-panel ambient-glow rounded-2xl p-5 sm:p-10">
             <div class="mb-8 text-center">
                 <span class="tech-label text-mint">Account Recovery</span>
                 <h1 class="display-heading mt-3 text-3xl">Set New <span class="gradient-text">Password</span></h1>

@@ -36,5 +36,7 @@
             <a href="{{ route('public.home') }}" class="text-mist transition-colors hover:text-mint">Back to Website</a>
         </p>
     </div>
+
+    <x-support-chat accent="mint" role="{{ auth()->user()?->isAdmin() ? 'admin' : (auth()->check() ? 'applicant' : 'guest') }}" />
 </body>
 </html>

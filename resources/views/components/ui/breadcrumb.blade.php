@@ -12,17 +12,17 @@
 
 @if (count($items) > 0)
     <nav {{ $attributes->class('min-w-0') }} aria-label="Breadcrumb">
-        <ol class="tech-label flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-mist/70">
+        <ol class="tech-label flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-mist/70">
             @foreach ($items as $index => $item)
-                <li class="inline-flex min-w-0 items-center gap-1.5">
+                <li class="inline-flex max-w-full min-w-0 items-center gap-1.5">
                     @if ($index > 0)
                         <x-icon name="chevron-right" class="h-3 w-3 shrink-0 text-mist/40" />
                     @endif
 
                     @if (! empty($item['url']))
-                        <a href="{{ $item['url'] }}" class="{{ $linkClass }} shrink-0">{{ $item['label'] }}</a>
+                        <a href="{{ $item['url'] }}" class="{{ $linkClass }} max-w-full break-words">{{ $item['label'] }}</a>
                     @else
-                        <span class="truncate text-mist" aria-current="page">{{ $item['label'] }}</span>
+                        <span class="min-w-0 break-words text-mist" aria-current="page">{{ $item['label'] }}</span>
                     @endif
                 </li>
             @endforeach

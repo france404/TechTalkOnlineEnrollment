@@ -1,7 +1,7 @@
 <x-layouts.admin :pageTitle="'Program — '.$program->title">
     {{-- Edit form --}}
     <form method="POST" action="{{ route('admin.programs.update', $program) }}" enctype="multipart/form-data"
-          class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+          class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         @csrf
         @method('PUT')
 
@@ -30,12 +30,12 @@
 
     {{-- Course modules management --}}
     <section class="mt-8 rounded-2xl border border-tech-border bg-abyss">
-        <div class="border-b border-tech-border px-8 py-6">
+        <div class="border-b border-tech-border px-4 py-5 sm:px-8 sm:py-6">
             <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Course Modules</h3>
             <p class="mt-1 text-xs text-mist">Modules are shown grouped by category on the public curriculum section.</p>
         </div>
 
-        <div class="space-y-8 px-8 py-8">
+        <div class="space-y-8 px-4 py-6 sm:px-8 sm:py-8">
             @foreach ($moduleCategories as $categoryKey => $categoryLabel)
                 @php
                     $categoryModules = $program->modules->where('category', $categoryKey);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Enrollment;
+use App\Models\Testimonial;
 use App\Models\TrainingBatch;
 use Illuminate\View\View;
 
@@ -60,12 +61,16 @@ class DashboardController extends Controller
 
         $announcements = Announcement::published()->latest('published_at')->take(5)->get();
 
+        $user->loadMissing('testimonial');
+
         return view('applicant.dashboard', [
             'stats' => $stats,
             'enrollments' => $enrollments,
             'activeEnrollment' => $activeEnrollment,
             'myBatches' => $myBatches,
             'announcements' => $announcements,
+            'testimonial' => $user->testimonial,
+            'canSubmitTestimonial' => Testimonial::userCanSubmit($user),
         ]);
     }
 }

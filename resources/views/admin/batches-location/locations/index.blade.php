@@ -55,7 +55,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="py-10 text-center text-sm text-mist">No batch venues have been set yet.</td>
+                            <td colspan="3" class="py-10 text-center text-sm text-mist"><div class="table-empty">No batch venues have been set yet.</div></td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -129,7 +129,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-sm text-mist">No managed locations yet. Add one to get started.</td>
+                            <td colspan="5" class="py-10 text-center text-sm text-mist"><div class="table-empty">No managed locations yet. Add one to get started.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Achievement;
 use App\Models\Announcement;
+use App\Models\Testimonial;
+use App\Models\Tool;
 use App\Models\TrainingBatch;
 use App\Models\TrainingProgram;
 use App\Services\Settings;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -29,12 +32,50 @@ class HomeController extends Controller
 
         $announcements = Announcement::published()->latest('published_at')->take(3)->get();
 
+        $tools = Tool::query()
+            ->active()
+            ->newest()
+            ->take(8)
+            ->get();
+
+        $publishedTestimonials = Testimonial::query()
+            ->published()
+            ->with('user')
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        $homepageTestimonials = $publishedTestimonials->isNotEmpty()
+            ? $publishedTestimonials->map(fn (Testimonial $testimonial): array => [
+                'name' => $testimonial->displayName(),
+                'role' => $testimonial->displayRole(),
+                'quote' => $testimonial->quote,
+                'rating' => $testimonial->rating,
+            ])->values()->all()
+            : [
+                ['name' => 'Joshua M.', 'role' => 'Board-Level Technician', 'quote' => 'The board-level training changed everything for my shop. I now accept iPhone motherboard repairs I used to refuse.', 'rating' => 5],
+                ['name' => 'Angelica R.', 'role' => 'Service Center Owner', 'quote' => 'Very hands-on. The instructor lets you work on real devices, and the small class size means you get real guidance.', 'rating' => 5],
+                ['name' => 'Mark D.', 'role' => 'Freelance Technician', 'quote' => 'From zero soldering experience to confidently reballing ICs in five days. Worth every peso.', 'rating' => 5],
+            ];
+
         return view('home', [
             'featuredProgram' => $featuredProgram,
             'upcomingBatches' => $upcomingBatches,
             'announcements' => $announcements,
+            'tools' => $tools,
             'settings' => $settings,
+            'homepageTestimonials' => $homepageTestimonials,
         ]);
+    }
+
+    public function tools(): View
+    {
+        $tools = Tool::query()
+            ->active()
+            ->newest()
+            ->get();
+
+        return view('tools', ['tools' => $tools]);
     }
 
     public function about(Settings $settings): View
@@ -92,48 +133,26 @@ class HomeController extends Controller
         ]);
     }
 
-    public function contact(Settings $settings): View
+    public function contact(Request $request, Settings $settings): View
     {
-        return view('contact', ['settings' => $settings]);
+        $toolName = trim($request->string('tool')->value());
+        $inquiryTool = null;
+
+        if ($toolName !== '') {
+            $inquiryTool = Tool::query()
+                ->active()
+                ->where('name', $toolName)
+                ->value('name');
+        }
+
+        return view('contact', [
+            'settings' => $settings,
+            'inquiryTool' => $inquiryTool,
+        ]);
     }
 
-    public function branches(): View
+    public function branches(Settings $settings): View
     {
-        $bio = 'FIXED PHONE, MAKES IT NEW! [IPHONE/ANDROID/IPAD/MACBOOK/LAPTOP/PRINTER]';
-
-        $branches = [
-            [
-                'code' => 'A',
-                'name' => 'TechTalk Gadgets Repair - Guyong',
-                'bio' => $bio,
-                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Guyong Santa Maria (Harap ng FFHNAS)',
-                'mapsQuery' => 'TechTalk Gadgets Repair - Guyong Santa Maria Harap ng FFHNAS',
-                'landmark' => 'Harap ng FFHNAS, Guyong, Santa Maria, Bulacan',
-                'lat' => 14.8205,
-                'lng' => 120.9568,
-            ],
-            [
-                'code' => 'B',
-                'name' => 'TechTalk Gadgets Repair - Poblacion Santa Maria',
-                'bio' => $bio,
-                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Poblacion Santa Maria (Tapat ng IMART)',
-                'mapsQuery' => 'TechTalk Gadgets Repair - Poblacion Santa Maria Tapat ng IMART',
-                'landmark' => 'Tapat ng IMART, Poblacion, Santa Maria, Bulacan',
-                'lat' => 14.8186,
-                'lng' => 120.9562,
-            ],
-            [
-                'code' => 'C',
-                'name' => 'TechTalk Gadgets Repair - Parada',
-                'bio' => $bio,
-                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Parada Santa Maria (Harap ng GULINAO RICE MILL)',
-                'mapsQuery' => 'TechTalk Gadgets Repair - Parada Santa Maria Harap ng GULINAO RICE MILL',
-                'landmark' => 'Harap ng Gulinao Rice Mill, Parada, Santa Maria, Bulacan',
-                'lat' => 14.8078,
-                'lng' => 120.9615,
-            ],
-        ];
-
-        return view('branches', ['branches' => $branches]);
+        return view('branches', ['branches' => $settings->branches()]);
     }
 }

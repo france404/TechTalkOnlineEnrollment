@@ -16,16 +16,13 @@ class EnrollmentStepTwoTrainingLocationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_step_two_shows_active_training_locations_from_admin(): void
+    public function test_step_two_does_not_show_background_section(): void
     {
         $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-        $active = TrainingLocation::factory()->create([
+        TrainingLocation::factory()->create([
             'name' => 'Cebu Training Hub',
             'region' => ApplicantProfile::REGION_VISAYAS,
             'is_active' => true,
-        ]);
-        TrainingLocation::factory()->inactive()->create([
-            'name' => 'Hidden Inactive Site',
         ]);
 
         $this->actingAs($applicant)
@@ -34,68 +31,12 @@ class EnrollmentStepTwoTrainingLocationTest extends TestCase
             ])
             ->get(route('applicant.enrollment.create', ['step' => 2]))
             ->assertOk()
-            ->assertSee('Training Location', false)
-            ->assertSee($active->name, false)
-            ->assertDontSee('Hidden Inactive Site', false);
-    }
-
-    public function test_step_two_requires_training_location(): void
-    {
-        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-        $program = TrainingProgram::factory()->create();
-
-        $this->actingAs($applicant)
-            ->withSession([
-                EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
-            ])
-            ->from(route('applicant.enrollment.create', ['step' => 2]))
-            ->post(route('applicant.enrollment.save', ['step' => 2]), $this->stepTwoPayload($program->id, [
-                'training_location_id' => null,
-            ]))
-            ->assertRedirect(route('applicant.enrollment.create', ['step' => 2]))
-            ->assertSessionHasErrors([
-                'training_location_id' => 'Please select a training location.',
-            ]);
-    }
-
-    public function test_step_two_rejects_inactive_training_location(): void
-    {
-        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-        $program = TrainingProgram::factory()->create();
-        $inactive = TrainingLocation::factory()->inactive()->create();
-
-        $this->actingAs($applicant)
-            ->withSession([
-                EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
-            ])
-            ->from(route('applicant.enrollment.create', ['step' => 2]))
-            ->post(route('applicant.enrollment.save', ['step' => 2]), $this->stepTwoPayload($program->id, [
-                'training_location_id' => $inactive->id,
-            ]))
-            ->assertRedirect(route('applicant.enrollment.create', ['step' => 2]))
-            ->assertSessionHasErrors('training_location_id');
-    }
-
-    public function test_step_two_persists_training_location_in_wizard_session(): void
-    {
-        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-        $program = TrainingProgram::factory()->create();
-        $location = TrainingLocation::factory()->create([
-            'name' => 'Manila Board Lab',
-            'region' => ApplicantProfile::REGION_LUZON,
-        ]);
-
-        $this->actingAs($applicant)
-            ->withSession([
-                EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
-            ])
-            ->post(route('applicant.enrollment.save', ['step' => 2]), $this->stepTwoPayload($program->id, [
-                'training_location_id' => $location->id,
-            ]))
-            ->assertRedirect(route('applicant.enrollment.create', ['step' => 3]))
-            ->assertSessionDoesntHaveErrors();
-
-        $this->assertEquals($location->id, (int) session('enrollment_wizard.training_location_id'));
+            ->assertDontSee('Background', false)
+            ->assertDontSee('Technician Knowledge', false)
+            ->assertDontSee('Previous Repair Experience', false)
+            ->assertDontSee('Occupation', false)
+            ->assertDontSee('Training Location', false)
+            ->assertDontSee('Cebu Training Hub', false);
     }
 
     public function test_step_two_persists_preferred_batch_selection(): void
@@ -157,15 +98,9 @@ class EnrollmentStepTwoTrainingLocationTest extends TestCase
      */
     private function stepTwoPayload(int $programId, array $overrides = []): array
     {
-        $location = TrainingLocation::factory()->create();
-
         return array_merge([
             'training_program_id' => $programId,
             'enrollment_type' => Enrollment::TYPE_REGULAR,
-            'training_location_id' => $location->id,
-            'previous_repair_experience' => 'none',
-            'technician_knowledge' => ApplicantProfile::TECHNICIAN_KNOWLEDGE_BEGINNER,
-            'occupation' => 'Student',
         ], $overrides);
     }
 }

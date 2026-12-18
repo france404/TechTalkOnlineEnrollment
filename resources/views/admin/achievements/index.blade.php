@@ -207,7 +207,7 @@
                 </div>
             @endif
         @empty
-            <div class="rounded-2xl border border-dashed border-tech-border bg-abyss px-8 py-14 text-center">
+            <div class="rounded-2xl border border-dashed border-tech-border bg-abyss px-4 py-12 text-center sm:px-8 sm:py-14">
                 <x-icon name="images" class="mx-auto h-8 w-8 text-mist/50" />
                 <p class="mt-4 text-sm text-mist">No slides yet. Upload your first achievement photo above.</p>
             </div>

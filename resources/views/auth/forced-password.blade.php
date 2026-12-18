@@ -1,6 +1,6 @@
 <x-layouts.auth title="Set New Password">
     <div class="w-full max-w-md">
-        <div class="glass-panel ambient-glow rounded-2xl p-8 sm:p-10">
+        <div class="glass-panel ambient-glow rounded-2xl p-5 sm:p-10">
             <div class="mb-8 text-center">
                 <span class="tech-label text-mint">Security Check</span>
                 <h1 class="display-heading mt-3 text-3xl">Set Your <span class="gradient-text">Password</span></h1>

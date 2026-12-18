@@ -29,9 +29,15 @@ class PaymentStatusChanged extends Notification implements ShouldQueue
      */
     public function viaConnections(): array
     {
-        return [
+        $connections = [
             'database' => 'sync',
         ];
+
+        if (app()->environment('local')) {
+            $connections['mail'] = 'sync';
+        }
+
+        return $connections;
     }
 
     /**
@@ -47,7 +53,7 @@ class PaymentStatusChanged extends Notification implements ShouldQueue
             'title' => 'Payment '.$this->payment->statusLabel(),
             'icon' => 'credit-card',
             'message' => $this->message(),
-            'url' => route('applicant.enrollments.show', $this->payment->enrollment),
+            'url' => route('applicant.enrollments.show', $this->payment->enrollment, false),
         ];
     }
 

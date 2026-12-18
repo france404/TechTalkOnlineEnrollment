@@ -28,7 +28,7 @@
                 <select
                     id="per_page"
                     name="per_page"
-                    class="form-input appearance-none !w-auto !py-1.5 !pr-8 text-xs"
+                    class="form-input appearance-none !w-auto !py-1.5 !pr-8 text-base sm:text-xs"
                     onchange="this.form.submit()"
                     aria-label="Results per page"
                 >

@@ -59,7 +59,7 @@
                                     <a href="{{ route('admin.users.edit', $log->user) }}" class="text-sm font-medium transition-colors hover:text-mint">
                                         {{ $log->user->full_name }}
                                     </a>
-                                    <p class="mt-0.5 text-xs text-mist">{{ $log->user->email }}</p>
+                                    <p class="mt-0.5 break-email text-xs text-mist">{{ $log->user->email }}</p>
                                 @else
                                     <span class="text-sm text-mist">System</span>
                                 @endif
@@ -72,7 +72,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-sm text-mist">No activity logs match your filters.</td>
+                            <td colspan="5" class="py-12 text-center text-sm text-mist"><div class="table-empty">No activity logs match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -1,6 +1,6 @@
 <x-layouts.admin :pageTitle="'QR Code Generator'">
     <section
-        class="rounded-2xl border border-tech-border bg-abyss px-8 py-8"
+        class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8"
         x-data="{
             target: @js($defaultTarget),
             urls: @js($urls),
@@ -70,14 +70,14 @@
 
                         <div>
                             <label for="qr-url" class="mb-2 block text-sm font-medium text-mist">Destination URL</label>
-                            <div class="flex gap-2">
+                            <div class="flex min-w-0 gap-2">
                                 <input
                                     id="qr-url"
                                     type="text"
                                     x-ref="urlInput"
                                     :value="destinationUrl"
                                     readonly
-                                    class="form-input flex-1 font-mono text-xs"
+                                    class="form-input min-w-0 flex-1 font-mono text-xs"
                                 />
                                 <button type="button" @click="copyUrl()" class="btn-outline !px-3 !py-2.5 !text-sm" :title="copied ? 'Copied' : 'Copy URL'">
                                     <x-icon name="copy" class="h-4 w-4" />
@@ -101,18 +101,18 @@
                 </div>
             </div>
 
-            <div class="flex flex-col items-center justify-center rounded-xl border border-tech-border bg-carbon/40 px-6 py-8">
+            <div class="flex min-w-0 flex-col items-center justify-center rounded-xl border border-tech-border bg-carbon/40 px-4 py-6 sm:px-6 sm:py-8">
                 <p class="tech-label mb-4 text-mist/60">Preview</p>
-                <div class="rounded-xl border border-tech-border bg-white p-4 shadow-[0_0_32px_rgba(0,229,255,0.08)]">
+                <div class="w-full max-w-64 rounded-xl border border-tech-border bg-white p-3 shadow-[0_0_32px_rgba(0,229,255,0.08)] sm:p-4">
                     <img
                         :src="previewSrc"
                         :alt="'QR code for ' + (destinationUrl || 'selected page')"
-                        class="h-64 w-64 object-contain"
+                        class="mx-auto h-auto w-full max-w-64 object-contain"
                         width="256"
                         height="256"
                     />
                 </div>
-                <p class="mt-4 text-center text-xs text-mist" x-text="destinationUrl"></p>
+                <p class="mt-4 max-w-full break-all text-center text-xs text-mist" x-text="destinationUrl"></p>
             </div>
         </div>
     </section>

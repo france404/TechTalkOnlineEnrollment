@@ -1,11 +1,11 @@
 <x-layouts.admin :pageTitle="'New Training Program'">
     <div class="mx-auto max-w-3xl">
         <form method="POST" action="{{ route('admin.programs.store') }}" enctype="multipart/form-data"
-              class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+              class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
 
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
                     <p class="tech-label text-cyan-glow">Create Program</p>
                     <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">New Training Program</h2>
                 </div>

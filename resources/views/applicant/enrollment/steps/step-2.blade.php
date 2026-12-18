@@ -296,29 +296,6 @@
                     @enderror
                 </fieldset>
 
-                {{-- Background --}}
-                <fieldset class="mt-10">
-                    <legend class="tech-label text-mint">Background</legend>
-                    <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-ui.select label="Technician Knowledge" name="technician_knowledge" required
-                                     placeholder="Select your knowledge level"
-                                     :value="$wizard['technician_knowledge'] ?? auth()->user()->profile?->technician_knowledge"
-                                     :options="\App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS" />
-                        <x-ui.select label="Previous Repair Experience" name="previous_repair_experience" required
-                                     placeholder="Select your experience level"
-                                     :value="$wizard['previous_repair_experience'] ?? auth()->user()->profile?->previous_repair_experience"
-                                     :options="['none' => 'None — complete beginner', 'basic' => 'Basic — screen batteries, simple swaps', 'intermediate' => 'Intermediate — components & diagnostics', 'advanced' => 'Advanced — board-level repair experience']" />
-                        <x-ui.input label="Occupation" name="occupation"
-                                    :value="$wizard['occupation'] ?? auth()->user()->profile?->occupation"
-                                    placeholder="e.g. Student, Technician, Entrepreneur" />
-                        <x-ui.select label="Training Location" name="training_location_id" required
-                                     placeholder="Select training location"
-                                     :value="$wizard['training_location_id'] ?? ''"
-                                     :options="$trainingLocations"
-                                     hint="Locations are set by the TechTalk admissions team." />
-                    </div>
-                </fieldset>
-
                 {{-- Actions --}}
                 <div class="form-actions">
                     <a href="{{ route('applicant.enrollment.create', ['step' => 1]) }}" class="btn-ghost !px-5 !py-2.5 !text-sm">

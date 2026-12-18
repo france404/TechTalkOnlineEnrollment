@@ -1,6 +1,6 @@
 <x-layouts.admin :pageTitle="'Profile'">
     <div class="mx-auto max-w-3xl space-y-6">
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
                 @if ($user->avatar_url)
                     <img src="{{ $user->avatar_url }}"
@@ -15,9 +15,9 @@
                     <p class="tech-label text-cyan-glow">Account</p>
                     <h2 class="mt-2 font-display text-2xl font-bold uppercase text-starlight">{{ $user->full_name }}</h2>
                     <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mist">
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="mail" class="h-3.5 w-3.5 text-cyan-glow" />
-                            {{ $user->email }}
+                        <span class="inline-flex min-w-0 items-center gap-1.5">
+                            <x-icon name="mail" class="h-3.5 w-3.5 shrink-0 text-cyan-glow" />
+                            <span class="break-email">{{ $user->email }}</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
                             <x-icon name="phone" class="h-3.5 w-3.5 text-cyan-glow" />
@@ -29,7 +29,7 @@
         </section>
 
         <form method="POST" action="{{ route('admin.profile.update') }}" enctype="multipart/form-data"
-              class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+              class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
             @method('PUT')
 
@@ -60,7 +60,9 @@
 
             <p class="mt-6 flex items-start gap-3 rounded-xl border border-tech-border bg-void/50 px-4 py-3.5 text-xs leading-relaxed text-mist">
                 <x-icon name="lock" class="mt-0.5 h-4 w-4 shrink-0 text-cyan-glow" />
-                Your email address ({{ $user->email }}) stays the login address for this admin account.
+                <span class="min-w-0 flex-1 break-words">
+                    Your email address (<span class="break-email">{{ $user->email }}</span>) stays the login address for this admin account.
+                </span>
             </p>
 
             <div class="mt-8 flex items-center justify-end border-t border-tech-border pt-7">
@@ -71,7 +73,7 @@
             </div>
         </form>
 
-        <form method="POST" action="{{ route('admin.profile.password') }}" class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <form method="POST" action="{{ route('admin.profile.password') }}" class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
             @method('PUT')
 

@@ -47,10 +47,6 @@
                         <x-icon name="file-text" class="h-4.5 w-4.5 shrink-0" />
                         My Enrollment
                     </a>
-                    <a href="{{ route('applicant.payments.index') }}" class="sidebar-link {{ request()->routeIs('applicant.payments.index') ? 'active' : '' }}">
-                        <x-icon name="credit-card" class="h-4.5 w-4.5 shrink-0" />
-                        Payments
-                    </a>
 
                     <p class="tech-label px-2 pb-2 pt-5 text-mist/60">Training</p>
 
@@ -65,6 +61,10 @@
                     <a href="{{ route('applicant.certificates') }}" class="sidebar-link {{ request()->routeIs('applicant.certificates*') ? 'active' : '' }}">
                         <x-icon name="award" class="h-4.5 w-4.5 shrink-0" />
                         Certificates
+                    </a>
+                    <a href="{{ route('applicant.testimonial') }}" class="sidebar-link {{ request()->routeIs('applicant.testimonial*') ? 'active' : '' }}">
+                        <x-icon name="star" class="h-4.5 w-4.5 shrink-0" />
+                        Testimonial
                     </a>
 
                     <p class="tech-label px-2 pb-2 pt-5 text-mist/60">Account</p>
@@ -107,7 +107,7 @@
                         @endif
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-starlight">{{ auth()->user()->first_name }} {{ auth()->user()->last_name }}</p>
-                            <p class="truncate text-xs text-mist">{{ auth()->user()->email }}</p>
+                            <p class="break-email text-xs text-mist">{{ auth()->user()->email }}</p>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -135,14 +135,14 @@
         {{-- Main content --}}
         <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:pl-72">
             {{-- Topbar --}}
-            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-tech-border bg-void/80 px-4 backdrop-blur-xl sm:h-[72px] sm:gap-4 sm:px-6 md:px-8">
+            <header class="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-tech-border bg-void/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:min-h-[72px] sm:gap-4 sm:px-6 md:px-8">
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     <button x-data @click="$dispatch('open-sidebar')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-tech-border text-mist transition-colors hover:text-starlight lg:hidden" aria-label="Open menu">
                         <x-icon name="menu" class="h-5 w-5" />
                     </button>
                     <div class="min-w-0">
                         <p class="tech-label text-mint max-[360px]:hidden">Applicant Portal</p>
-                        <h1 class="truncate font-display text-base font-bold text-starlight sm:text-lg">{{ $pageTitle ?? 'Dashboard' }}</h1>
+                        <h1 class="break-words font-display text-base font-bold text-starlight sm:truncate sm:text-lg">{{ $pageTitle ?? 'Dashboard' }}</h1>
                     </div>
                 </div>
 
@@ -180,7 +180,6 @@
                 $bottomLinks = [
                     ['route' => 'applicant.dashboard', 'match' => 'applicant.dashboard', 'icon' => 'layout-dashboard', 'label' => 'Home'],
                     ['route' => 'applicant.enrollments.index', 'match' => 'applicant.enrollments.*', 'icon' => 'file-text', 'label' => 'Enroll'],
-                    ['route' => 'applicant.payments.index', 'match' => 'applicant.payments.index', 'icon' => 'credit-card', 'label' => 'Pay'],
                     ['route' => 'applicant.schedules', 'match' => 'applicant.schedules', 'icon' => 'calendar-days', 'label' => 'Sched'],
                     ['route' => 'applicant.profile', 'match' => 'applicant.profile', 'icon' => 'user', 'label' => 'Profile'],
                 ];
@@ -199,5 +198,6 @@
         </p>
     </nav>
 
+    <x-support-chat accent="mint" offset="portal" role="{{ auth()->user()?->isAdmin() ? 'admin' : 'applicant' }}" />
 </body>
 </html>

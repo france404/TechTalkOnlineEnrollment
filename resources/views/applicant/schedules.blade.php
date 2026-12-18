@@ -102,7 +102,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-sm text-mist">No other batches are accepting enrollments right now.</td>
+                            <td colspan="5" class="py-10 text-center text-sm text-mist"><div class="table-empty">No other batches are accepting enrollments right now.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -17,7 +17,6 @@
                 $reportTypes = [
                     'applicants' => 'Applicants',
                     'enrollments' => 'Enrollments',
-                    'payments' => 'Payments',
                     'batches' => 'Batches',
                     'monthly' => 'Monthly Summary',
                 ];
@@ -57,11 +56,11 @@
 
     {{-- Summary table --}}
     <section class="mt-6 overflow-hidden rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex items-center justify-between border-b border-tech-border px-6 py-4">
-            <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tech-border px-4 py-4 sm:px-6">
+            <h3 class="min-w-0 font-display text-base font-bold uppercase tracking-wide text-starlight">
                 {{ $reportTypes[$type] ?? 'Applicants' }} Report
             </h3>
-            <span class="tech-label text-mist">{{ $from }} → {{ $to }}</span>
+            <span class="tech-label break-words text-mist">{{ $from }} → {{ $to }}</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -82,7 +81,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ count($summary[0]) }}" class="py-12 text-center text-sm text-mist">No records found for this range.</td>
+                            <td colspan="{{ count($summary[0]) }}" class="py-12 text-center text-sm text-mist"><div class="table-empty">No records found for this range.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

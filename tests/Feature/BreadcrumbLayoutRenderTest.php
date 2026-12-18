@@ -38,7 +38,6 @@ class BreadcrumbLayoutRenderTest extends TestCase
         $routes = [
             'applicant.dashboard',
             'applicant.enrollments.index',
-            'applicant.payments.index',
             'applicant.profile',
         ];
 

@@ -125,7 +125,7 @@
                                 </td>
                                 <td>
                                     <p class="text-sm font-semibold text-starlight">{{ $certificate->user?->full_name }}</p>
-                                    <p class="mt-0.5 text-xs text-mist">{{ $certificate->user?->email }}</p>
+                                    <p class="mt-0.5 break-email text-xs text-mist">{{ $certificate->user?->email }}</p>
                                 </td>
                                 <td>
                                     <form method="POST"
@@ -200,7 +200,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="!py-14 text-center text-sm text-mist">
-                                    No certificates in this batch yet.
+                                    <div class="table-empty">No certificates in this batch yet.</div>
                                 </td>
                             </tr>
                         @endforelse
@@ -225,10 +225,10 @@
                 x-on:keydown.escape.window="if (previewOpen) closePreview()"
             >
                 <div class="glass-panel flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl">
-                    <div class="flex items-center justify-between gap-4 border-b border-tech-border px-5 py-4">
-                        <div>
+                    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-tech-border px-4 py-4 sm:px-5">
+                        <div class="min-w-0">
                             <p class="tech-label text-mist/60">Certificate Preview</p>
-                            <h3 class="mt-1 font-display text-base font-bold uppercase text-starlight" x-text="previewName"></h3>
+                            <h3 class="mt-1 break-words font-display text-base font-bold uppercase text-starlight" x-text="previewName"></h3>
                         </div>
                         <button type="button" class="btn-ghost !px-3 !py-2 !text-xs" x-on:click="closePreview()">
                             CLOSE

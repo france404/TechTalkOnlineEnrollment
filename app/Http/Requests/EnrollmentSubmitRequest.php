@@ -37,7 +37,7 @@ class EnrollmentSubmitRequest extends FormRequest
     {
         return [
             'terms.accepted' => 'You must accept the Terms and Conditions to submit your application.',
-            'privacy.accepted' => 'You must accept the Privacy Policy to submit your application.',
+            'privacy.accepted' => 'You must consent to the Data Privacy Act before submitting your application.',
         ];
     }
 }

@@ -96,7 +96,9 @@ class LoginController extends Controller
             return;
         }
 
-        if (User::query()->where('email', AdminUserSeeder::EMAIL)->exists()) {
+        $admin = User::query()->where('email', AdminUserSeeder::EMAIL)->first();
+
+        if ($admin !== null && $admin->isAdmin() && $admin->isActive()) {
             return;
         }
 

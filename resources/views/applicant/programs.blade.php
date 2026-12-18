@@ -63,7 +63,7 @@
 
                 {{-- Batches --}}
                 @if ($program->batches->isNotEmpty())
-                    <div class="border-t border-tech-border px-8 py-6">
+                    <div class="border-t border-tech-border px-4 py-5 sm:px-8 sm:py-6">
                         <h3 class="tech-label text-cyan-glow">Available Batches</h3>
                         <div class="mt-4 grid gap-4 sm:grid-cols-2">
                             @foreach ($program->batches as $batch)

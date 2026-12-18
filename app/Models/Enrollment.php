@@ -234,24 +234,15 @@ class Enrollment extends Model
     }
 
     /**
-     * Confirmed once the application is approved and a verified payment
-     * has been recorded (full payment or verified down payment).
+     * Confirmed once the application is approved.
      */
     public function isConfirmed(): bool
     {
-        if ($this->status !== self::STATUS_APPROVED) {
-            return false;
-        }
-
-        return in_array($this->payment_status, [
-            self::PAYMENT_VERIFIED,
-            self::PAYMENT_PARTIALLY_PAID,
-        ], true)
-            || $this->verifiedPaymentsTotal() + 0.009 >= (float) Payment::MINIMUM_DOWN_PAYMENT;
+        return $this->status === self::STATUS_APPROVED;
     }
 
     /**
-     * Enrollment tracker progress (1-5 steps).
+     * Enrollment tracker progress (1-4 steps).
      *
      * @return array<int, array{label: string, complete: bool, active: bool}>
      */
@@ -259,19 +250,13 @@ class Enrollment extends Model
     {
         $submitted = $this->submitted_at !== null || $this->status !== self::STATUS_PENDING;
         $underReview = $this->status === self::STATUS_UNDER_REVIEW;
-        $paymentStage = in_array($this->payment_status, [
-            self::PAYMENT_PENDING_VERIFICATION,
-            self::PAYMENT_PARTIALLY_PAID,
-            self::PAYMENT_VERIFIED,
-        ], true) || $this->payments()->exists();
         $approved = $this->status === self::STATUS_APPROVED;
         $confirmed = $this->isConfirmed();
 
         $steps = [
             ['label' => 'Application Submitted', 'complete' => $submitted, 'active' => ! $submitted],
             ['label' => 'Under Review', 'complete' => $underReview || $approved, 'active' => $submitted && ! $underReview && ! $approved],
-            ['label' => 'Payment Verification', 'complete' => $paymentStage || $confirmed, 'active' => ($underReview || $approved) && ! $paymentStage && ! $confirmed],
-            ['label' => 'Approved', 'complete' => $approved, 'active' => $paymentStage && ! $approved],
+            ['label' => 'Approved', 'complete' => $approved, 'active' => $underReview && ! $approved],
             ['label' => 'Enrollment Confirmed', 'complete' => $confirmed, 'active' => $approved && ! $confirmed],
         ];
 

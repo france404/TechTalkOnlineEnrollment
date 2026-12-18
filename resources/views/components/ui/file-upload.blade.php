@@ -37,7 +37,7 @@
                 <x-icon name="upload-cloud" class="h-5 w-5 text-mint" />
             </span>
             <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium text-starlight" x-text="fileName || 'Click to upload or drag a file here'"></span>
+                <span class="block break-words text-sm font-medium text-starlight" x-text="fileName || 'Click to upload or drag a file here'"></span>
                 <span class="block text-xs text-mist/70" x-text="fileMeta || '{{ $hint }}'"></span>
             </span>
             <span x-show="fileName" x-cloak class="text-mint">

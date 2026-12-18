@@ -39,7 +39,7 @@
             @click.self="if (!submitting) close()"
             @keydown.escape.window="if (open && !submitting) close()"
         >
-            <div class="glass-panel w-full max-w-md rounded-2xl p-8" @click.stop>
+            <div class="glass-panel w-full max-w-md rounded-2xl p-5 sm:p-8" @click.stop>
                 <div x-show="!submitting">
                     <span class="flex h-12 w-12 items-center justify-center rounded-xl border {{ $isDanger ? 'border-red-500/30 bg-red-500/10' : 'border-mint/30 bg-mint/10' }}">
                         <x-icon :name="$isDanger ? 'alert-triangle' : 'info'" class="h-6 w-6 {{ $isDanger ? 'text-red-400' : 'text-mint' }}" />

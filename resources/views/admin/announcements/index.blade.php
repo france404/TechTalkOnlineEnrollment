@@ -108,7 +108,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-sm text-mist">No announcements yet. Create the first one for your applicants.</td>
+                            <td colspan="5" class="py-12 text-center text-sm text-mist"><div class="table-empty">No announcements yet. Create the first one for your applicants.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

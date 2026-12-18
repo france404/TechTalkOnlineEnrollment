@@ -18,7 +18,7 @@
     <x-flash />
 
     {{-- Navigation --}}
-    <nav class="fixed top-0 inset-x-0 z-50 border-b border-tech-border/60 bg-void/80 backdrop-blur-xl">
+    <nav class="fixed top-0 inset-x-0 z-50 border-b border-tech-border/60 bg-void/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-5 lg:px-8">
             <a href="{{ route('public.home') }}" class="group flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <x-logo class="h-8 w-8 shrink-0 rounded-lg border border-mint/40 shadow-mint sm:h-9 sm:w-9" />
@@ -27,8 +27,9 @@
                 </span>
             </a>
 
-            <div class="hidden items-center gap-8 lg:flex">
+            <div class="hidden items-center gap-4 lg:flex xl:gap-6">
                 <a href="{{ route('public.home') }}" class="nav-link {{ request()->routeIs('public.home') ? 'active' : '' }}">HOME</a>
+                <a href="{{ route('public.tools') }}" class="nav-link {{ request()->routeIs('public.tools') ? 'active' : '' }}">TOOLS</a>
                 <a href="{{ route('public.about') }}" class="nav-link {{ request()->routeIs('public.about') ? 'active' : '' }}">ABOUT</a>
                 <a href="{{ route('public.training') }}" class="nav-link {{ request()->routeIs('public.training') ? 'active' : '' }}">TRAINING</a>
                 <a href="{{ route('public.how-to-enroll') }}" class="nav-link {{ request()->routeIs('public.how-to-enroll') ? 'active' : '' }}">HOW TO ENROLL</a>
@@ -65,7 +66,7 @@
         @include('partials.mobile-nav')
     </nav>
 
-    <main class="pt-16 sm:pt-[72px]">
+    <main class="min-w-0 pt-[calc(4rem+env(safe-area-inset-top))] sm:pt-[calc(72px+env(safe-area-inset-top))]">
         {{ $slot }}
     </main>
 
@@ -118,6 +119,7 @@
                     <h4 class="tech-label text-mint">Navigate</h4>
                     <ul class="mt-4 space-y-2.5 text-sm">
                         <li><a href="{{ route('public.home') }}" class="text-mist transition-colors hover:text-starlight">Home</a></li>
+                        <li><a href="{{ route('public.tools') }}" class="text-mist transition-colors hover:text-starlight">Tools</a></li>
                         <li><a href="{{ route('public.about') }}" class="text-mist transition-colors hover:text-starlight">About TechTalk</a></li>
                         <li><a href="{{ route('public.training') }}" class="text-mist transition-colors hover:text-starlight">Training Program</a></li>
                         <li><a href="{{ route('public.how-to-enroll') }}" class="text-mist transition-colors hover:text-starlight">How to Enroll</a></li>
@@ -181,5 +183,7 @@
             </div>
         </div>
     </footer>
+
+    <x-support-chat accent="mint" role="{{ auth()->user()?->isAdmin() ? 'admin' : (auth()->check() ? 'applicant' : 'guest') }}" />
 </body>
 </html>

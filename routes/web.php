@@ -9,12 +9,13 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EnrolledStudentController;
 use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
-use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\TestingController;
+use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\TrainingBatchController;
 use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\TrainingProgramController;
@@ -24,8 +25,8 @@ use App\Http\Controllers\Applicant\DashboardController;
 use App\Http\Controllers\Applicant\EnrollmentController;
 use App\Http\Controllers\Applicant\EnrollmentWizardController;
 use App\Http\Controllers\Applicant\NotificationController;
-use App\Http\Controllers\Applicant\PaymentController;
 use App\Http\Controllers\Applicant\ProfileController;
+use App\Http\Controllers\Applicant\TestimonialController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SupportChatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,12 +46,17 @@ use Illuminate\Support\Facades\Route;
 Route::name('public.')->group(function (): void {
     Route::get('/', [HomeController::class, 'home'])->name('home');
     Route::get('/about', [HomeController::class, 'about'])->name('about');
+    Route::get('/tools', [HomeController::class, 'tools'])->name('tools');
     Route::get('/training', [HomeController::class, 'training'])->name('training');
     Route::get('/how-to-enroll', [HomeController::class, 'howToEnroll'])->name('how-to-enroll');
     Route::get('/achievements', [HomeController::class, 'achievements'])->name('achievements');
     Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
     Route::get('/techtalk-branch', [HomeController::class, 'branches'])->name('branches');
 });
+
+Route::post('/support/chat', SupportChatController::class)
+    ->middleware('throttle:support-chat')
+    ->name('support.chat');
 
 /*
 |--------------------------------------------------------------------------
@@ -136,13 +143,11 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:applicant|a
     Route::get('/my-enrollment/{enrollment}/confirmation/pdf', [EnrollmentController::class, 'printConfirmation'])->name('enrollments.confirmation.print');
     Route::post('/my-enrollment/{enrollment}/cancel', [EnrollmentController::class, 'cancel'])->name('enrollments.cancel');
 
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::get('/my-enrollment/{enrollment}/payment', [PaymentController::class, 'create'])->name('payments.create');
-    Route::post('/my-enrollment/{enrollment}/payment', [PaymentController::class, 'store'])->name('payments.store');
-
     Route::get('/training-programs', [ProfileController::class, 'programs'])->name('programs');
     Route::get('/schedule', [NotificationController::class, 'schedules'])->name('schedules');
     Route::get('/certificates', [CertificateController::class, 'index'])->name('certificates');
+    Route::get('/testimonial', [TestimonialController::class, 'edit'])->name('testimonial');
+    Route::post('/testimonial', [TestimonialController::class, 'store'])->name('testimonial.store');
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])
         ->whereNumber('certificate')->name('certificates.show');
     Route::get('/certificates/{certificate}/download', [CertificateController::class, 'download'])
@@ -229,14 +234,6 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->p
     Route::delete('/batches-location/locations/{location}', [TrainingLocationController::class, 'destroy'])
         ->whereNumber('location')->name('batches-location.locations.destroy');
 
-    // Payment Verification
-    Route::get('/payments', [PaymentVerificationController::class, 'index'])->name('payments.index');
-    Route::get('/payments/export', [PaymentVerificationController::class, 'export'])->name('payments.export');
-    Route::get('/payments/{payment}', [PaymentVerificationController::class, 'show'])
-        ->whereNumber('payment')->name('payments.show');
-    Route::post('/payments/{payment}/decision', [PaymentVerificationController::class, 'decide'])
-        ->whereNumber('payment')->name('payments.decide');
-
     // Certificates Training
     Route::get('/certificates', [CertificateBatchController::class, 'index'])->name('certificates.index');
     Route::get('/certificates/create', [CertificateBatchController::class, 'create'])->name('certificates.create');
@@ -258,7 +255,15 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->p
     Route::get('/certificates/{certificateBatch}/certificates/{certificate}/download', [CertificateBatchController::class, 'download'])
         ->whereNumber('certificateBatch')->whereNumber('certificate')->name('certificates.download');
 
-    // Announcements
+    // Testimonials
+    Route::get('/testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');
+    Route::post('/testimonials/{testimonial}/publish', [AdminTestimonialController::class, 'publish'])
+        ->whereNumber('testimonial')->name('testimonials.publish');
+    Route::post('/testimonials/{testimonial}/unpublish', [AdminTestimonialController::class, 'unpublish'])
+        ->whereNumber('testimonial')->name('testimonials.unpublish');
+    Route::delete('/testimonials/{testimonial}', [AdminTestimonialController::class, 'destroy'])
+        ->whereNumber('testimonial')->name('testimonials.destroy');
+
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
     Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
     Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
@@ -302,7 +307,17 @@ Route::middleware(['auth', 'otp.verified', 'password.changed', 'role:admin'])->p
     Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr-codes.index');
     Route::get('/qr-codes/image/{target}', [QrCodeController::class, 'image'])->name('qr-codes.image');
 
-    // Achievements Carousel
+    // Tools catalog
+    Route::get('/tools', [ToolController::class, 'index'])->name('tools.index');
+    Route::get('/tools/create', [ToolController::class, 'create'])->name('tools.create');
+    Route::post('/tools', [ToolController::class, 'store'])->name('tools.store');
+    Route::get('/tools/{tool}/edit', [ToolController::class, 'edit'])
+        ->whereNumber('tool')->name('tools.edit');
+    Route::put('/tools/{tool}', [ToolController::class, 'update'])
+        ->whereNumber('tool')->name('tools.update');
+    Route::delete('/tools/{tool}', [ToolController::class, 'destroy'])
+        ->whereNumber('tool')->name('tools.destroy');
+
     Route::get('/achievements', [AchievementController::class, 'index'])->name('achievements.index');
     Route::post('/achievements', [AchievementController::class, 'store'])->name('achievements.store');
     Route::post('/achievements/{achievement}/move-up', [AchievementController::class, 'moveUp'])

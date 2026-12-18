@@ -28,7 +28,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-3 lg:col-span-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 lg:col-span-5">
                 <div class="flex flex-wrap gap-3">
                     <button type="submit" class="btn-primary !px-5 !py-2.5 !text-sm">
                         <x-icon name="search" class="h-4 w-4" />
@@ -68,7 +68,7 @@
                                     </span>
                                     <span class="min-w-0">
                                         <span class="block truncate text-sm font-semibold text-starlight">{{ $applicant->full_name }}</span>
-                                        <span class="block truncate text-xs text-mist">{{ $applicant->email }}</span>
+                                        <span class="block break-email text-xs text-mist">{{ $applicant->email }}</span>
                                     </span>
                                 </a>
                             </td>
@@ -96,7 +96,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-sm text-mist">No applicants match your filters.</td>
+                            <td colspan="6" class="py-12 text-center text-sm text-mist"><div class="table-empty">No applicants match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -30,9 +30,15 @@ class CertificateIssued extends Notification implements ShouldQueue
      */
     public function viaConnections(): array
     {
-        return [
+        $connections = [
             'database' => 'sync',
         ];
+
+        if (app()->environment('local')) {
+            $connections['mail'] = 'sync';
+        }
+
+        return $connections;
     }
 
     /**
@@ -50,7 +56,7 @@ class CertificateIssued extends Notification implements ShouldQueue
             'title' => 'Certificate Ready',
             'icon' => 'award',
             'message' => $this->message(),
-            'url' => route('applicant.certificates'),
+            'url' => route('applicant.certificates', [], false),
         ];
     }
 

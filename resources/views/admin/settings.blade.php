@@ -1,23 +1,28 @@
-<x-layouts.admin :pageTitle="'Website Settings'">
+<x-layouts.admin :pageTitle="'Website Settings — '.$sectionTitle">
     <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
+        <input type="hidden" name="section" value="{{ $activeSection }}" />
 
-        {{-- Branding --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        {{-- Section Header --}}
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p class="tech-label text-cyan-glow">Configuration</p>
-                    <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">Website Settings</h2>
-                    <p class="mt-2 text-xs text-mist">All values are stored in the database and used across the public site, applicant portal, and emails.</p>
+                    <p class="tech-label text-cyan-glow">Website Settings</p>
+                    <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">{{ $sectionTitle }}</h2>
+                    <p class="mt-2 text-xs text-mist">Changes saved here apply to the public website, applicant portal, and emails.</p>
                 </div>
                 <button type="submit" class="btn-primary !px-5 !py-2.5 !text-sm">
                     <x-icon name="save" class="h-4 w-4" />
                     SAVE SETTINGS
                 </button>
             </div>
+        </section>
 
-            <fieldset class="mt-8">
+        @if ($activeSection === 'home')
+        {{-- Branding, Hero & Promo --}}
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
+            <fieldset>
                 <legend class="tech-label text-mint">Branding</legend>
                 <div class="mt-5 grid gap-5">
                     <x-ui.input label="Site Tagline" name="site_tagline" :value="$values['site_tagline']" hint="Shown next to the TechTalk logo in the browser title area." />
@@ -47,16 +52,6 @@
                     </div>
                 </div>
             </fieldset>
-        </section>
-
-        {{-- Content pages --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
-            <fieldset>
-                <legend class="tech-label text-mint">About Page</legend>
-                <div class="mt-5">
-                    <x-ui.textarea label="About Text" name="about_text" :value="$values['about_text']" rows="6" hint="Shown on the public About page." />
-                </div>
-            </fieldset>
 
             <fieldset class="mt-8">
                 <legend class="tech-label text-mint">Slots Note</legend>
@@ -82,7 +77,7 @@
         </section>
 
         {{-- Lead Instructor --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             <fieldset>
                 <legend class="tech-label text-mint">Lead Instructor</legend>
                 <p class="mt-3 text-xs text-mist">Shown on the homepage instructor section. Upload a square profile photo when available.</p>
@@ -143,22 +138,8 @@
             </fieldset>
         </section>
 
-        {{-- Contact --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
-            <fieldset>
-                <legend class="tech-label text-mint">Contact Information</legend>
-                <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                    <x-ui.input label="Contact Email" name="contact_email" type="email" :value="$values['contact_email']" placeholder="Noreply.TechTalkGadgetsRepair@gmail.com" hint="Shown in Contact Us, Get in Touch, and related pages." />
-                    <x-ui.input label="Contact Phone" name="contact_phone" :value="$values['contact_phone']" placeholder="+63 917 123 4567" hint="Shown in Contact Us, Get in Touch, and related pages." />
-                    <x-ui.input label="Office Hours" name="contact_hours" :value="$values['contact_hours']" placeholder="Mon–Sat · 9:00 AM – 6:00 PM" />
-                    <x-ui.input label="Facebook Page URL" name="facebook_url" :value="$values['facebook_url']" placeholder="https://www.facebook.com/josh.badillo" hint="Used by the footer Facebook icon." />
-                    <x-ui.input label="Address" name="contact_address" :value="$values['contact_address']" class="sm:col-span-2" />
-                </div>
-            </fieldset>
-        </section>
-
         {{-- Sponsors --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             <fieldset>
                 <legend class="tech-label text-mint">Sponsored By</legend>
                 <p class="mt-3 text-xs text-mist">Shown in the public footer. Each sponsor needs a name and a logo image.</p>
@@ -318,9 +299,53 @@
                 </div>
             </fieldset>
         </section>
+        @endif
 
+        @if ($activeSection === 'about')
+        {{-- About Page --}}
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
+            <fieldset>
+                <legend class="tech-label text-mint">About Page</legend>
+                <div class="mt-5">
+                    <x-ui.textarea label="About Text" name="about_text" :value="$values['about_text']" rows="6" hint="Shown on the public About page." />
+                </div>
+            </fieldset>
+
+            <div class="mt-8 flex justify-end border-t border-tech-border pt-6">
+                <button type="submit" class="btn-primary !px-5 !py-2.5 !text-sm">
+                    <x-icon name="save" class="h-4 w-4" />
+                    SAVE SETTINGS
+                </button>
+            </div>
+        </section>
+        @endif
+
+        @if ($activeSection === 'contact')
+        {{-- Contact --}}
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
+            <fieldset>
+                <legend class="tech-label text-mint">Contact Information</legend>
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                    <x-ui.input label="Contact Email" name="contact_email" type="email" :value="$values['contact_email']" placeholder="Noreply.TechTalkGadgetsRepair@gmail.com" hint="Shown in Contact Us, Get in Touch, and related pages." />
+                    <x-ui.input label="Contact Phone" name="contact_phone" :value="$values['contact_phone']" placeholder="+63 917 123 4567" hint="Shown in Contact Us, Get in Touch, and related pages." />
+                    <x-ui.input label="Office Hours" name="contact_hours" :value="$values['contact_hours']" placeholder="Mon–Sat · 9:00 AM – 6:00 PM" />
+                    <x-ui.input label="Facebook Page URL" name="facebook_url" :value="$values['facebook_url']" placeholder="https://www.facebook.com/josh.badillo" hint="Used by the footer Facebook icon." />
+                    <x-ui.input label="Address" name="contact_address" :value="$values['contact_address']" class="sm:col-span-2" />
+                </div>
+            </fieldset>
+
+            <div class="mt-8 flex justify-end border-t border-tech-border pt-6">
+                <button type="submit" class="btn-primary !px-5 !py-2.5 !text-sm">
+                    <x-icon name="save" class="h-4 w-4" />
+                    SAVE SETTINGS
+                </button>
+            </div>
+        </section>
+        @endif
+
+        @if ($activeSection === 'how-to-enroll')
         {{-- Payments --}}
-        <section class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             <fieldset>
                 <legend class="tech-label text-mint">Payment Settings</legend>
                 <div class="mt-5 space-y-6">
@@ -336,7 +361,7 @@
                             this.methods.splice(index, 1);
                         },
                     }">
-                        <div class="flex items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
                             <div>
                                 <p class="text-sm font-medium text-mist">Official Payment Channels</p>
                                 <p class="mt-1 text-xs text-mist/70">These appear in the enrollment wizard and payments page.</p>
@@ -395,5 +420,120 @@
                 </button>
             </div>
         </section>
+        @endif
+
+        @if ($activeSection === 'techtalk-branch')
+        {{-- TechTalk Branches --}}
+        <section class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
+            <fieldset>
+                <legend class="tech-label text-mint">TechTalk Branch Locations</legend>
+                <p class="mt-3 text-xs text-mist">Manage the branches displayed on the public TechTalk Branch page and map.</p>
+
+                <div class="mt-5" x-data="{
+                    branches: @json(collect($branches)->values()->all()),
+                    add() {
+                        const nextCode = String.fromCharCode(65 + (this.branches.length % 26));
+                        this.branches.push({
+                            code: nextCode,
+                            name: '',
+                            bio: 'FIXED PHONE, MAKES IT NEW! [IPHONE/ANDROID/IPAD/MACBOOK/LAPTOP/PRINTER]',
+                            location: '',
+                            mapsQuery: '',
+                            landmark: '',
+                            lat: 14.8205,
+                            lng: 120.9568,
+                        });
+                    },
+                    remove(index) {
+                        this.branches.splice(index, 1);
+                    },
+                }">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-mist">Branch Directory</p>
+                            <p class="mt-1 text-xs text-mist/70">Each branch appears as a card and map pin on the public TechTalk Branch page.</p>
+                        </div>
+                        <button type="button" @click="add" class="btn-outline !px-4 !py-2 !text-xs">
+                            <x-icon name="plus" class="h-3.5 w-3.5" />
+                            ADD BRANCH
+                        </button>
+                    </div>
+
+                    <template x-for="(branch, index) in branches" :key="index">
+                        <div class="mt-4 space-y-4 rounded-xl border border-tech-border bg-void/50 px-5 py-5">
+                            <div class="flex items-center justify-between gap-3 border-b border-tech-border/60 pb-3">
+                                <p class="font-display text-sm font-bold text-starlight" x-text="branch.name || `Branch ${index + 1}`"></p>
+                                <x-ui.confirm
+                                    title="Remove this branch?"
+                                    message="This branch will be removed from the public TechTalk Branch page after you save settings."
+                                    confirm-label="REMOVE"
+                                    cancel-label="KEEP"
+                                >
+                                    <x-slot:trigger>
+                                        <button type="button"
+                                                class="flex h-9 w-9 items-center justify-center rounded-lg border border-tech-border text-mist transition-all hover:border-red-500/50 hover:text-red-400"
+                                                :aria-label="`Remove ${branch.name || 'branch'}`">
+                                            <x-icon name="trash-2" class="h-3.5 w-3.5" />
+                                        </button>
+                                    </x-slot:trigger>
+                                    <x-slot:confirm>
+                                        <button type="button" @click="remove(index)" class="btn-primary flex-1 !py-2.5 !text-sm !bg-none !bg-red-500 !text-starlight hover:!shadow-none">
+                                            REMOVE
+                                        </button>
+                                    </x-slot:confirm>
+                                </x-ui.confirm>
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-12">
+                                <div class="sm:col-span-2">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Pin Code</label>
+                                    <input type="text" :name="`branches[${index}][code]`" x-model="branch.code" class="form-input !px-3.5 !py-2 !text-sm" placeholder="A" />
+                                </div>
+                                <div class="sm:col-span-10">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Branch Name</label>
+                                    <input type="text" :name="`branches[${index}][name]`" x-model="branch.name" class="form-input !px-3.5 !py-2 !text-sm" placeholder="TechTalk Gadgets Repair - Guyong" />
+                                </div>
+                                <div class="sm:col-span-12">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Tagline / Bio</label>
+                                    <input type="text" :name="`branches[${index}][bio]`" x-model="branch.bio" class="form-input !px-3.5 !py-2 !text-sm" placeholder="FIXED PHONE, MAKES IT NEW!" />
+                                </div>
+                                <div class="sm:col-span-12">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Google Map / Waze Label</label>
+                                    <input type="text" :name="`branches[${index}][location]`" x-model="branch.location" class="form-input !px-3.5 !py-2 !text-sm" placeholder="Google Map/Waze: TechTalk Gadgets Repair - Guyong Santa Maria" />
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Landmark</label>
+                                    <input type="text" :name="`branches[${index}][landmark]`" x-model="branch.landmark" class="form-input !px-3.5 !py-2 !text-sm" placeholder="Harap ng FFHNAS, Guyong, Santa Maria, Bulacan" />
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Google Maps Search Query</label>
+                                    <input type="text" :name="`branches[${index}][mapsQuery]`" x-model="branch.mapsQuery" class="form-input !px-3.5 !py-2 !text-sm" placeholder="TechTalk Gadgets Repair - Guyong Santa Maria" />
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Latitude</label>
+                                    <input type="number" step="any" :name="`branches[${index}][lat]`" x-model="branch.lat" class="form-input !px-3.5 !py-2 !text-sm" placeholder="14.8205" />
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="mb-1.5 block text-[11px] uppercase tracking-wide text-mist">Longitude</label>
+                                    <input type="number" step="any" :name="`branches[${index}][lng]`" x-model="branch.lng" class="form-input !px-3.5 !py-2 !text-sm" placeholder="120.9568" />
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <p x-show="branches.length === 0" x-cloak class="mt-4 rounded-xl border border-dashed border-tech-border px-5 py-4 text-xs text-mist">
+                        No branches configured — click ADD BRANCH to add one.
+                    </p>
+                </div>
+            </fieldset>
+
+            <div class="mt-8 flex justify-end border-t border-tech-border pt-6">
+                <button type="submit" class="btn-primary !px-5 !py-2.5 !text-sm">
+                    <x-icon name="save" class="h-4 w-4" />
+                    SAVE SETTINGS
+                </button>
+            </div>
+        </section>
+        @endif
     </form>
 </x-layouts.admin>

@@ -19,8 +19,7 @@ class EnrollmentWizard
     public const STEPS = [
         1 => 'Personal Information',
         2 => 'Training Information',
-        3 => 'Payment Information',
-        4 => 'Review & Submit',
+        3 => 'Review & Submit',
     ];
 
     public function hasStep(int $step): bool
@@ -67,8 +66,7 @@ class EnrollmentWizard
     {
         return match ($step) {
             1 => isset($data['first_name'], $data['last_name'], $data['complete_address'], $data['region']),
-            2 => isset($data['training_program_id'], $data['enrollment_type'], $data['training_location_id']),
-            3 => isset($data['payment_method'], $data['payment_proof']['temp_path']),
+            2 => isset($data['training_program_id'], $data['enrollment_type']),
             default => true,
         };
     }
@@ -78,13 +76,13 @@ class EnrollmentWizard
      */
     public function firstIncompleteStep(array $data): int
     {
-        foreach ([1, 2, 3] as $step) {
+        foreach ([1, 2] as $step) {
             if (! $this->stepCompleted($data, $step)) {
                 return $step;
             }
         }
 
-        return 4;
+        return 3;
     }
 
     /**

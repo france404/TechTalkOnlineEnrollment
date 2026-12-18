@@ -26,7 +26,7 @@
                     ['telescope', 'Our Vision', 'To be the leading technology training center producing board-level repair specialists recognized across the industry.'],
                     ['heart-handshake', 'Our Values', 'Integrity in every repair, mastery in every skill, and genuine care for every student who walks into our training lab.'],
                 ] as [$icon, $title, $description])
-                    <div class="neon-card rounded-2xl p-8">
+                    <div class="neon-card min-w-0 rounded-2xl p-5 sm:p-8">
                         <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-mint/30 bg-mint/10">
                             <x-icon :name="$icon" class="h-6 w-6 text-mint" />
                         </span>
@@ -53,7 +53,7 @@
 
             <div class="mt-12 grid gap-6 md:grid-cols-2">
                 @forelse ($programs as $program)
-                    <div class="neon-card rounded-2xl p-8">
+                    <div class="neon-card min-w-0 rounded-2xl p-5 sm:p-8">
                         <div class="flex items-start justify-between gap-4">
                             <div>
                                 <h3 class="font-display text-xl font-bold uppercase text-starlight">{{ $program->title }}</h3>
@@ -100,7 +100,7 @@
                     ['users', 'Small Batches', 'Limited slots per batch so every student gets hands-on bench time with the instructor.'],
                     ['award', 'Certificate', 'Receive a TechTalk certificate recognized by partner repair centers.'],
                 ] as [$icon, $title, $description])
-                    <div class="bg-carbon p-8 transition-colors duration-300 hover:bg-[#101A22]">
+                    <div class="bg-carbon p-5 transition-colors duration-300 hover:bg-[#101A22] sm:p-8">
                         <span class="flex h-11 w-11 items-center justify-center rounded-lg border border-mint/30 bg-mint/10">
                             <x-icon :name="$icon" class="h-5 w-5 text-mint" />
                         </span>

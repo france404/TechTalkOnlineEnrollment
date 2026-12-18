@@ -11,35 +11,35 @@ use Symfony\Component\HttpFoundation\Response;
 class UseCurrentTunnelUrl
 {
     /**
-     * Keep generated login and mail links on the live Cloudflare tunnel host.
+     * Keep generated links on the host the browser is actually using.
      *
-     * Quick tunnels change hostname often. A stale APP_URL would send the
-     * admin session cookie and OTP redirects to a host the browser is not using.
+     * APP_URL is often localhost while the session cookie belongs to
+     * 127.0.0.1 or a Cloudflare tunnel host. Absolute route() redirects
+     * would then drop the session and look like a logout.
      *
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $host = $request->getHost();
+        $root = $request->getSchemeAndHttpHost();
 
-        if (str_ends_with($host, '.trycloudflare.com')) {
-            $root = 'https://'.$host;
+        URL::forceRootUrl($root);
+        URL::forceScheme($request->getScheme());
+        config([
+            'app.url' => $root,
+            'filesystems.disks.public.url' => $root.'/storage',
+        ]);
 
-            URL::forceRootUrl($root);
-            URL::forceScheme('https');
-            config([
-                'app.url' => $root,
-                'session.secure' => true,
-                'filesystems.disks.public.url' => $root.'/storage',
-            ]);
+        if ($request->isSecure() || str_ends_with($request->getHost(), '.trycloudflare.com')) {
+            config(['session.secure' => true]);
+        }
 
-            // Drop a disk built from the old APP_URL so avatars and uploads
-            // are served from the tunnel the browser is actually using.
-            // Feature tests fake this disk; forgetting it would make later
-            // Storage calls hit the real public disk.
-            if (! app()->runningUnitTests()) {
-                Storage::forgetDisk('public');
-            }
+        // Drop a disk built from the old APP_URL so avatars and uploads
+        // are served from the host the browser is actually using.
+        // Feature tests fake this disk; forgetting it would make later
+        // Storage calls hit the real public disk.
+        if (! app()->runningUnitTests()) {
+            Storage::forgetDisk('public');
         }
 
         return $next($request);

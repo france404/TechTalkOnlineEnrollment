@@ -50,7 +50,7 @@
                                     <p class="mt-2 text-sm leading-relaxed text-mist" x-text="branch.bio"></p>
                                     <p class="mt-3 flex items-start gap-2 text-sm text-starlight/90">
                                         <x-icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-mint" />
-                                        <span x-text="branch.location"></span>
+                                        <span class="min-w-0 break-words" x-text="branch.location"></span>
                                     </p>
                                     <p class="mt-1 pl-6 text-xs text-mist" x-text="branch.landmark"></p>
 

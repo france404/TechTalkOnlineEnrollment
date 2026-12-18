@@ -31,7 +31,7 @@
                     $moduleGroups = $program->modules->groupBy('category');
                 @endphp
                 <article class="neon-card overflow-hidden rounded-2xl">
-                    <div class="flex flex-col gap-6 border-b border-tech-border/60 bg-carbon/60 px-8 py-8 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex flex-col gap-6 border-b border-tech-border/60 bg-carbon/60 px-4 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-center lg:justify-between">
                         <div>
                             @if ($program->hero_badge)
                                 <span class="tech-label rounded-full border border-lime-pop/40 bg-lime-pop/10 px-3 py-1 text-lime-pop">{{ $program->hero_badge }}</span>
@@ -68,7 +68,7 @@
                     {{-- Course modules by category --}}
                     <div class="grid gap-px bg-tech-border/60 md:grid-cols-2">
                         @foreach ($moduleGroups as $category => $modules)
-                            <div class="bg-void px-8 py-8">
+                            <div class="bg-void px-4 py-6 sm:px-8 sm:py-8">
                                 <h3 class="tech-label text-cyan-glow">{{ \App\Models\CourseModule::CATEGORIES[$category] ?? $category }}</h3>
                                 <ul class="mt-5 space-y-3.5">
                                     @foreach ($modules as $module)
@@ -90,7 +90,7 @@
                     </div>
 
                     @if ($program->description)
-                        <div class="border-t border-tech-border/60 px-8 py-6">
+                        <div class="border-t border-tech-border/60 px-4 py-5 sm:px-8 sm:py-6">
                             <p class="text-sm leading-relaxed text-mist">{{ $program->description }}</p>
                         </div>
                     @endif
@@ -110,7 +110,7 @@
             </div>
 
             <div class="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
-                <div class="neon-card neon-card-accent relative rounded-2xl p-8">
+                <div class="neon-card neon-card-accent relative min-w-0 rounded-2xl p-5 sm:p-8">
                     <span class="tech-label absolute -top-3 left-6 rounded-full border border-mint/50 bg-mint px-4 py-1 text-void">BEST VALUE</span>
                     <p class="tech-label text-mint">{{ setting('promo_early_bird_label', 'Early Bird') }}</p>
                     <p class="display-heading mt-4 text-5xl text-mint glow-text">PHP {{ number_format((float) $earlyBird) }}</p>
@@ -133,7 +133,7 @@
                     </a>
                 </div>
 
-                <div class="neon-card rounded-2xl p-8">
+                <div class="neon-card min-w-0 rounded-2xl p-5 sm:p-8">
                     <p class="tech-label text-mist">{{ setting('promo_regular_label', 'Regular Fee') }}</p>
                     <p class="display-heading mt-4 text-5xl text-starlight">PHP {{ number_format((float) $regular) }}</p>
                     <ul class="mt-6 space-y-3 text-sm">
@@ -206,7 +206,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-10 text-center text-mist">New batch schedules will be announced soon.</td>
+                                    <td colspan="5" class="py-10 text-center text-mist"><div class="table-empty">New batch schedules will be announced soon.</div></td>
                                 </tr>
                             @endforelse
                         </tbody>

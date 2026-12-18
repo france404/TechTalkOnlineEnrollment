@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-4 border-b border-tech-border px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div class="min-w-0">
                 <h2 class="font-display text-lg font-bold uppercase text-starlight">Notifications</h2>
-                <p class="mt-1 text-xs text-mist">New enrollments, payment proofs, and system alerts.</p>
+                <p class="mt-1 text-xs text-mist">New enrollments and system alerts.</p>
             </div>
             @php
                 $hasUnreadNotifications = auth()->user()->unreadNotifications()->exists();
@@ -61,7 +61,7 @@
                         <x-icon name="bell-off" class="h-6 w-6 text-mist" />
                     </span>
                     <p class="mt-4 font-display text-base font-bold text-starlight">No notifications yet</p>
-                    <p class="mt-1.5 text-sm text-mist">New applications and payment proofs will show up here.</p>
+                    <p class="mt-1.5 text-sm text-mist">New applications and system alerts will show up here.</p>
                 </div>
             @endforelse
         </div>

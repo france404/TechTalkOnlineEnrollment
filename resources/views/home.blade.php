@@ -221,6 +221,39 @@
     </section>
 
     {{-- =========================================================== --}}
+    {{-- TOOLS                                                       --}}
+    {{-- =========================================================== --}}
+    @if ($tools->isNotEmpty())
+        <section id="tools" class="relative border-b border-tech-border py-16 sm:py-24">
+            <div class="circuit-bg absolute inset-0 opacity-60"></div>
+            <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="max-w-3xl">
+                        <span class="tech-label text-mint">// Repair Tools</span>
+                        <h2 class="display-heading mt-4 text-3xl sm:text-4xl lg:text-5xl">
+                            Tools for the<br>
+                            <span class="gradient-text">Repair Bench</span>
+                        </h2>
+                        <p class="mt-6 max-w-xl leading-relaxed text-mist">
+                            Professional tools available from TechTalk. Check the price and stock, then inquire if you want to buy.
+                        </p>
+                    </div>
+                    <a href="{{ route('public.tools') }}" class="btn-outline w-full sm:w-auto">
+                        <x-icon name="tool-case" class="h-4.5 w-4.5" />
+                        VIEW ALL TOOLS
+                    </a>
+                </div>
+
+                <div class="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach ($tools as $tool)
+                        @include('partials.tool-card', ['tool' => $tool])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- =========================================================== --}}
     {{-- TRAINING PROGRAM + COURSE MODULES                            --}}
     {{-- =========================================================== --}}
     @if ($program)
@@ -405,8 +438,7 @@
                 @foreach ([
                     ['user-plus', '01', 'Create Account', 'Register your applicant account with your valid email address.'],
                     ['clipboard-list', '02', 'Complete Application', 'Fill out the online enrollment wizard with your personal and training details.'],
-                    ['credit-card', '03', 'Submit Payment', 'Pay the training fee and upload your proof of payment for verification.'],
-                    ['badge-check', '04', 'Get Approved', 'Once verified, your enrollment is confirmed and your slot is reserved.'],
+                    ['badge-check', '03', 'Get Approved', 'Once reviewed and approved, your enrollment is confirmed and your slot is reserved.'],
                 ] as [$stepIcon, $stepNumber, $stepTitle, $stepDescription])
                     <div class="neon-card group relative rounded-2xl p-6">
                         <span class="font-display absolute right-5 top-4 text-4xl font-bold text-tech-border transition-colors duration-300 group-hover:text-mint/30">{{ $stepNumber }}</span>
@@ -554,25 +586,21 @@
             </div>
 
             <div class="mt-14 grid gap-6 md:grid-cols-3">
-                @foreach ([
-                    ['Joshua M.', 'Board-Level Technician', 'The board-level training changed everything for my shop. I now accept iPhone motherboard repairs I used to refuse.'],
-                    ['Angelica R.', 'Service Center Owner', 'Very hands-on. The instructor lets you work on real devices, and the small class size means you get real guidance.'],
-                    ['Mark D.', 'Freelance Technician', 'From zero soldering experience to confidently reballing ICs in five days. Worth every peso.'],
-                ] as [$name, $role, $quote])
+                @foreach ($homepageTestimonials as $homepageTestimonial)
                     <div class="neon-card rounded-2xl p-7">
-                        <div class="flex gap-1 text-mint">
+                        <div class="flex gap-1 text-mint" aria-label="{{ $homepageTestimonial['rating'] }} out of 5">
                             @foreach (range(1, 5) as $star)
-                                <x-icon name="star" class="h-4 w-4 fill-current" />
+                                <x-icon name="star" class="h-4 w-4 {{ $star <= $homepageTestimonial['rating'] ? 'fill-current' : 'text-mist/40' }}" />
                             @endforeach
                         </div>
-                        <p class="mt-5 text-sm leading-relaxed text-starlight/90">"{{ $quote }}"</p>
+                        <p class="mt-5 text-sm leading-relaxed text-starlight/90">"{{ $homepageTestimonial['quote'] }}"</p>
                         <div class="mt-6 flex items-center gap-3 border-t border-tech-border pt-5">
                             <span class="flex h-10 w-10 items-center justify-center rounded-full border border-mint/30 bg-mint/10 font-display text-sm font-bold text-mint">
-                                {{ strtoupper(substr($name, 0, 1)) }}
+                                {{ strtoupper(substr($homepageTestimonial['name'], 0, 1)) }}
                             </span>
                             <div>
-                                <p class="text-sm font-semibold text-starlight">{{ $name }}</p>
-                                <p class="text-xs text-mist">{{ $role }}</p>
+                                <p class="text-sm font-semibold text-starlight">{{ $homepageTestimonial['name'] }}</p>
+                                <p class="text-xs text-mist">{{ $homepageTestimonial['role'] }}</p>
                             </div>
                         </div>
                     </div>
@@ -597,8 +625,7 @@
                 @foreach ([
                     ['Do I need prior repair experience to join?', 'No prior experience is required. The program starts from fundamentals and progresses to advanced board-level repair techniques.'],
                     ['What is included in the training fee?', 'The fee covers all five days of training, use of professional repair tools and equipment during sessions, training materials, and your Certificate of Completion.'],
-                    ['How do I reserve an early bird slot?', 'Create an account and complete the online enrollment wizard while early bird slots are still available. Slots are confirmed once your payment is verified.'],
-                    ['What payment methods do you accept?', 'We accept GCash, Maya, and bank transfers. Available payment channels are listed during enrollment and are managed by the admissions office.'],
+                    ['How do I reserve an early bird slot?', 'Create an account and complete the online enrollment wizard while early bird slots are still available. Slots are confirmed once your application is approved.'],
                     ['Will I receive a certificate?', 'Yes. Graduates receive an official TechTalk Certificate of Completion after finishing the 5-day program.'],
                     ['Do you offer support after the training?', 'Yes — lifetime support is available subject to program terms. You can reach out to our instructors for technical guidance after the seminar.'],
                 ] as $index => [$faqQuestion, $faqAnswer])
@@ -679,7 +706,7 @@
                 ] as [$contactIcon, $contactValue])
                     <div class="glass-panel flex items-center justify-center gap-3 rounded-xl px-4 py-4 sm:px-5">
                         <x-icon :name="$contactIcon" class="h-5 w-5 shrink-0 text-mint" />
-                        <span class="min-w-0 break-words text-sm text-starlight/90">{{ $contactValue }}</span>
+                        <span class="min-w-0 break-email text-sm text-starlight/90">{{ $contactValue }}</span>
                     </div>
                 @endforeach
             </div>

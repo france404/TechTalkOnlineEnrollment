@@ -1,6 +1,6 @@
 <x-layouts.admin :pageTitle="'Account — '.$user->full_name">
     <form method="POST" action="{{ route('admin.users.update', $user) }}"
-          class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+          class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         @csrf
         @method('PUT')
 
@@ -11,7 +11,7 @@
                 <div class="mt-3 flex flex-wrap gap-2">
                     <span class="badge border {{ $user->isAdmin() ? 'border-cyan-glow/30 bg-cyan-glow/10 text-cyan-glow' : 'border-mint/30 bg-mint/10 text-mint' }}">{{ ucfirst($user->role) }}</span>
                     <span class="badge border {{ $user->isActive() ? 'border-lime-pop/30 bg-lime-pop/10 text-lime-pop' : 'border-red-500/30 bg-red-500/10 text-red-400' }}">{{ ucfirst($user->status) }}</span>
-                    <span class="badge border border-tech-border bg-void text-mist">{{ $user->email }}</span>
+                    <span class="badge break-email max-w-full border border-tech-border bg-void text-mist">{{ $user->email }}</span>
                 </div>
             </div>
             <div class="flex flex-wrap gap-3">

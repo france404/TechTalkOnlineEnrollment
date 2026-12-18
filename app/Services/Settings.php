@@ -124,6 +124,87 @@ class Settings
     }
 
     /**
+     * TechTalk branch locations displayed on the public TechTalk Branch page.
+     *
+     * @return list<array{code: string, name: string, bio: string, location: string, mapsQuery: string, landmark: string, lat: float, lng: float}>
+     */
+    public function branches(): array
+    {
+        $configured = $this->get('branches');
+
+        if (is_string($configured)) {
+            $decoded = json_decode($configured, true);
+            $configured = is_array($decoded) ? $decoded : null;
+        }
+
+        if (is_array($configured)) {
+            $branches = collect($configured)
+                ->filter(fn (mixed $branch): bool => is_array($branch) && trim((string) ($branch['name'] ?? '')) !== '')
+                ->values()
+                ->map(fn (array $branch, int $index): array => [
+                    'code' => trim((string) ($branch['code'] ?? '')) ?: chr(65 + ($index % 26)),
+                    'name' => trim((string) ($branch['name'] ?? '')),
+                    'bio' => trim((string) ($branch['bio'] ?? '')),
+                    'location' => trim((string) ($branch['location'] ?? '')),
+                    'mapsQuery' => trim((string) ($branch['mapsQuery'] ?? '')) ?: trim((string) ($branch['name'] ?? '')),
+                    'landmark' => trim((string) ($branch['landmark'] ?? '')),
+                    'lat' => is_numeric($branch['lat'] ?? null) ? (float) $branch['lat'] : 14.8205,
+                    'lng' => is_numeric($branch['lng'] ?? null) ? (float) $branch['lng'] : 120.9568,
+                ])
+                ->all();
+
+            if ($branches !== []) {
+                return $branches;
+            }
+        }
+
+        return $this->defaultBranches();
+    }
+
+    /**
+     * Default Santa Maria branch locations used when no custom branches are saved.
+     *
+     * @return list<array{code: string, name: string, bio: string, location: string, mapsQuery: string, landmark: string, lat: float, lng: float}>
+     */
+    public function defaultBranches(): array
+    {
+        $bio = 'FIXED PHONE, MAKES IT NEW! [IPHONE/ANDROID/IPAD/MACBOOK/LAPTOP/PRINTER]';
+
+        return [
+            [
+                'code' => 'A',
+                'name' => 'TechTalk Gadgets Repair - Guyong',
+                'bio' => $bio,
+                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Guyong Santa Maria (Harap ng FFHNAS)',
+                'mapsQuery' => 'TechTalk Gadgets Repair - Guyong Santa Maria Harap ng FFHNAS',
+                'landmark' => 'Harap ng FFHNAS, Guyong, Santa Maria, Bulacan',
+                'lat' => 14.8205,
+                'lng' => 120.9568,
+            ],
+            [
+                'code' => 'B',
+                'name' => 'TechTalk Gadgets Repair - Poblacion Santa Maria',
+                'bio' => $bio,
+                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Poblacion Santa Maria (Tapat ng IMART)',
+                'mapsQuery' => 'TechTalk Gadgets Repair - Poblacion Santa Maria Tapat ng IMART',
+                'landmark' => 'Tapat ng IMART, Poblacion, Santa Maria, Bulacan',
+                'lat' => 14.8186,
+                'lng' => 120.9562,
+            ],
+            [
+                'code' => 'C',
+                'name' => 'TechTalk Gadgets Repair - Parada',
+                'bio' => $bio,
+                'location' => 'Google Map/Waze: TechTalk Gadgets Repair - Parada Santa Maria (Harap ng GULINAO RICE MILL)',
+                'mapsQuery' => 'TechTalk Gadgets Repair - Parada Santa Maria Harap ng GULINAO RICE MILL',
+                'landmark' => 'Harap ng Gulinao Rice Mill, Parada, Santa Maria, Bulacan',
+                'lat' => 14.8078,
+                'lng' => 120.9615,
+            ],
+        ];
+    }
+
+    /**
      * Get a setting value by key with a fallback to defaults.
      */
     public function get(string $key, ?string $default = null): mixed

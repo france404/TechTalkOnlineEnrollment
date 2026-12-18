@@ -24,6 +24,7 @@ class SettingsUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'section' => ['nullable', 'string', 'in:home,about,how-to-enroll,contact,techtalk-branch'],
             'site_tagline' => ['nullable', 'string', 'max:255'],
             'promo_headline' => ['nullable', 'string', 'max:255'],
             'promo_subheadline' => ['nullable', 'string', 'max:255'],
@@ -62,6 +63,15 @@ class SettingsUpdateRequest extends FormRequest
             'sponsors.*.id' => ['nullable', 'integer', 'exists:sponsors,id'],
             'sponsors.*.name' => ['nullable', 'string', 'max:80'],
             'sponsors.*.logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'branches' => ['nullable', 'array', 'max:20'],
+            'branches.*.code' => ['nullable', 'string', 'max:10'],
+            'branches.*.name' => ['nullable', 'string', 'max:150'],
+            'branches.*.bio' => ['nullable', 'string', 'max:255'],
+            'branches.*.location' => ['nullable', 'string', 'max:500'],
+            'branches.*.mapsQuery' => ['nullable', 'string', 'max:255'],
+            'branches.*.landmark' => ['nullable', 'string', 'max:255'],
+            'branches.*.lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'branches.*.lng' => ['nullable', 'numeric', 'between:-180,180'],
         ];
     }
 

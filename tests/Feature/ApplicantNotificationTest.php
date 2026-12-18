@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Enrollment;
 use App\Models\User;
 use App\Notifications\EnrollmentStatusChanged;
+use App\Services\EmailOutbox;
+use App\Support\SidebarBadges;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -81,5 +83,77 @@ class ApplicantNotificationTest extends TestCase
             ->assertRedirect(route('applicant.notifications'));
 
         $this->assertSame(0, $applicant->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_opening_a_notification_keeps_the_session_when_the_stored_url_uses_another_host(): void
+    {
+        $applicant = User::factory()->create();
+        $enrollment = Enrollment::factory()->for($applicant)->create([
+            'status' => Enrollment::STATUS_APPROVED,
+        ]);
+
+        $applicant->notifyNow(new EnrollmentStatusChanged($enrollment, Enrollment::STATUS_PENDING));
+
+        $notification = $applicant->notifications()->first();
+
+        $this->assertNotNull($notification);
+
+        $data = $notification->data;
+        $data['url'] = 'http://localhost:8000/portal/my-enrollment/'.$enrollment->id;
+        $notification->forceFill(['data' => $data])->save();
+
+        $response = $this->actingAs($applicant)
+            ->get('http://127.0.0.1/portal/notifications/'.$notification->id.'/read');
+
+        $location = (string) $response->headers->get('Location');
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('/portal/my-enrollment/'.$enrollment->id, $location);
+        $this->assertStringNotContainsString('localhost', (string) parse_url($location, PHP_URL_HOST));
+        $this->assertNotNull($notification->fresh()->read_at);
+
+        $this->actingAs($applicant)
+            ->get($location)
+            ->assertOk();
+    }
+
+    public function test_unread_badge_count_updates_immediately_after_a_notification_is_stored(): void
+    {
+        $applicant = User::factory()->create();
+        $enrollment = Enrollment::factory()->for($applicant)->create([
+            'status' => Enrollment::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($applicant);
+
+        $this->assertSame(0, SidebarBadges::unreadCount($applicant->id));
+
+        $applicant->notifyNow(new EnrollmentStatusChanged($enrollment, Enrollment::STATUS_PENDING));
+
+        $this->assertSame(1, SidebarBadges::unreadCount($applicant->id));
+    }
+
+    public function test_local_status_notification_sends_mail_without_leaving_a_queued_job(): void
+    {
+        $this->app['env'] = 'local';
+        config([
+            'queue.default' => 'database',
+            'mail.default' => 'array',
+        ]);
+        app(EmailOutbox::class)->clear();
+
+        $applicant = User::factory()->create();
+        $enrollment = Enrollment::factory()->for($applicant)->create([
+            'status' => Enrollment::STATUS_APPROVED,
+        ]);
+
+        $applicant->notify(new EnrollmentStatusChanged($enrollment->load('program'), Enrollment::STATUS_PENDING));
+
+        $outbox = app(EmailOutbox::class);
+
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertSame(1, $outbox->count());
+        $this->assertStringContainsString('Enrollment Update', $outbox->all()[0]['subject']);
     }
 }

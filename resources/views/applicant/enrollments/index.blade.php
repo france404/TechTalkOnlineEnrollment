@@ -20,7 +20,6 @@
                         <th>Batch</th>
                         <th>Type</th>
                         <th>Status</th>
-                        <th>Payment</th>
                         <th>Submitted</th>
                         <th class="text-right">Actions</th>
                     </tr>
@@ -41,7 +40,6 @@
                                 </span>
                             </td>
                             <td><x-status-badge :status="$enrollment->status" /></td>
-                            <td><x-payment-badge :status="$enrollment->payment_status" /></td>
                             <td class="text-sm text-mist">{{ $enrollment->submitted_at?->format('M j, Y') ?? '—' }}</td>
                             <td>
                                 <div class="flex items-center justify-end gap-2">
@@ -60,8 +58,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-14 text-center">
-                                <div class="mx-auto max-w-sm">
+                            <td colspan="7" class="py-14 text-center">
+                                <div class="table-empty mx-auto max-w-sm">
                                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-tech-border bg-void">
                                         <x-icon name="file-text" class="h-6 w-6 text-mist" />
                                     </span>

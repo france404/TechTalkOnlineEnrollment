@@ -1,13 +1,13 @@
 <x-layouts.admin :pageTitle="'Edit Applicant'">
     <div class="mx-auto max-w-3xl">
-        <form method="POST" action="{{ route('admin.applicants.update', $applicant) }}" class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <form method="POST" action="{{ route('admin.applicants.update', $applicant) }}" class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
             @method('PUT')
 
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
                     <p class="tech-label text-cyan-glow">Edit Applicant Record</p>
-                    <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">{{ $applicant->full_name }}</h2>
+                    <h2 class="mt-2 break-words font-display text-xl font-bold uppercase text-starlight">{{ $applicant->full_name }}</h2>
                 </div>
                 <a href="{{ route('admin.applicants.show', $applicant) }}" class="btn-ghost !px-5 !py-2.5 !text-sm">
                     <x-icon name="arrow-left" class="h-4 w-4" />

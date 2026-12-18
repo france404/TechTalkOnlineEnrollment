@@ -32,7 +32,7 @@ class NewPaymentSubmitted extends Notification
             'title' => 'New Payment Proof',
             'icon' => 'credit-card',
             'message' => "New payment proof submitted by {$this->payment->enrollment->user->full_name} ({$this->payment->reference_number}).",
-            'url' => route('admin.payments.show', $this->payment),
+            'url' => route('admin.payments.show', $this->payment, false),
         ];
     }
 

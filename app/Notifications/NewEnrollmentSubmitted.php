@@ -32,7 +32,7 @@ class NewEnrollmentSubmitted extends Notification
             'title' => 'New Enrollment',
             'icon' => 'file-text',
             'message' => "New enrollment application from {$this->enrollment->user->full_name} ({$this->enrollment->reference_number}).",
-            'url' => route('admin.enrollments.show', $this->enrollment),
+            'url' => route('admin.enrollments.show', $this->enrollment, false),
         ];
     }
 

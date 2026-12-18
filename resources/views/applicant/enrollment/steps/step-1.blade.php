@@ -69,20 +69,6 @@
                     </div>
                 </fieldset>
 
-                {{-- Emergency contact --}}
-                <fieldset class="mt-10">
-                    <legend class="tech-label text-mint">Emergency Contact</legend>
-                    <div class="mt-4 grid gap-5 sm:grid-cols-2">
-                        <x-ui.input label="Emergency Contact Person" name="emergency_contact_person"
-                                    :value="$wizard['emergency_contact_person'] ?? auth()->user()->profile?->emergency_contact_person"
-                                    placeholder="Parent, guardian, or relative's full name" filter="letters" />
-                        <x-ui.input label="Emergency Contact Number" name="emergency_contact_number"
-                                    :value="$wizard['emergency_contact_number'] ?? auth()->user()->profile?->emergency_contact_number"
-                                    placeholder="09XXXXXXXXX" filter="digits" maxlength="11"
-                                    hint="Optional. Numbers only — 11-digit mobile number (09XXXXXXXXX)." />
-                    </div>
-                </fieldset>
-
                 {{-- Actions --}}
                 <div class="form-actions">
                     <p class="hidden text-xs text-mist sm:block">Fields marked with <span class="text-mint">*</span> are required.</p>

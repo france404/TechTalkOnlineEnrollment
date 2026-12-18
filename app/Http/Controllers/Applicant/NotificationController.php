@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Applicant;
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\TrainingBatch;
+use App\Support\NotificationRedirect;
 use App\Support\SidebarBadges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,9 +36,10 @@ class NotificationController extends Controller
         $notification->markAsRead();
         SidebarBadges::forgetUnreadCount($user->id);
 
-        $url = $notification->data['url'] ?? route('applicant.notifications');
-
-        return redirect()->to($url);
+        return redirect()->to(NotificationRedirect::to(
+            $notification->data['url'] ?? null,
+            route('applicant.notifications', [], false),
+        ));
     }
 
     public function readAll(Request $request): RedirectResponse

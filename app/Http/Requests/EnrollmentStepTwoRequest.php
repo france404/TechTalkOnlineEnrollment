@@ -2,13 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\Models\ApplicantProfile;
 use App\Models\Enrollment;
 use App\Models\TrainingProgram;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class EnrollmentStepTwoRequest extends FormRequest
 {
@@ -32,26 +30,7 @@ class EnrollmentStepTwoRequest extends FormRequest
         return [
             'training_program_id' => ['required', 'integer', 'exists:training_programs,id'],
             'training_batch_id' => ['nullable', 'integer', 'exists:training_batches,id'],
-            'training_location_id' => [
-                'required',
-                'integer',
-                Rule::exists('training_locations', 'id')->where(fn ($query) => $query->where('is_active', true)),
-            ],
             'enrollment_type' => ['required', 'in:early_bird,regular'],
-            'previous_repair_experience' => ['required', 'in:none,basic,intermediate,advanced'],
-            'technician_knowledge' => ['required', Rule::in(array_keys(ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS))],
-            'occupation' => ['nullable', 'string', 'max:150'],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'training_location_id.required' => 'Please select a training location.',
-            'training_location_id.exists' => 'The selected training location is not available.',
         ];
     }
 

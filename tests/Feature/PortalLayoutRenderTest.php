@@ -19,7 +19,6 @@ class PortalLayoutRenderTest extends TestCase
         $routes = [
             'applicant.dashboard',
             'applicant.enrollments.index',
-            'applicant.payments.index',
             'applicant.schedules',
             'applicant.profile',
         ];
@@ -30,8 +29,7 @@ class PortalLayoutRenderTest extends TestCase
                 ->assertOk()
                 ->assertSee('Portal bottom navigation', false)
                 ->assertSee('Home', false)
-                ->assertSee('Enroll', false)
-                ->assertSee('Pay', false);
+                ->assertSee('Enroll', false);
         }
     }
 }

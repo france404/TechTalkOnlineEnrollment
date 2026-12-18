@@ -3,19 +3,15 @@
 namespace App\Http\Controllers\Applicant;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\EnrollmentStepFourRequest;
 use App\Http\Requests\EnrollmentStepOneRequest;
 use App\Http\Requests\EnrollmentStepTwoRequest;
 use App\Http\Requests\EnrollmentSubmitRequest;
-use App\Models\Enrollment;
 use App\Models\TrainingLocation;
 use App\Models\TrainingProgram;
 use App\Models\User;
 use App\Notifications\NewEnrollmentSubmitted;
-use App\Notifications\NewPaymentSubmitted;
 use App\Services\EnrollmentService;
 use App\Services\EnrollmentWizard;
-use App\Services\PaymentService;
 use App\Services\Settings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +23,6 @@ class EnrollmentWizardController extends Controller
     public function __construct(
         private EnrollmentWizard $wizard,
         private EnrollmentService $enrollmentService,
-        private PaymentService $paymentService,
         private Settings $settings,
     ) {}
 
@@ -96,11 +91,20 @@ class EnrollmentWizardController extends Controller
 
         $formRequest->validateResolved();
 
-        if ($step === 3) {
-            $this->wizard->storePaymentProof($request);
-        }
-
         $this->wizard->merge($request, $formRequest->validated());
+
+        if ($step === 1 || $step === 2) {
+            $stored = $this->wizard->data($request);
+            unset(
+                $stored['emergency_contact_person'],
+                $stored['emergency_contact_number'],
+                $stored['technician_knowledge'],
+                $stored['previous_repair_experience'],
+                $stored['occupation'],
+                $stored['training_location_id'],
+            );
+            $request->session()->put(EnrollmentWizard::SESSION_KEY, $stored);
+        }
 
         return redirect()->route('applicant.enrollment.create', ['step' => $step + 1]);
     }
@@ -112,7 +116,7 @@ class EnrollmentWizardController extends Controller
     {
         $data = $this->wizard->data($request);
 
-        if (! $this->wizard->stepCompleted($data, 3)) {
+        if (! $this->wizard->stepCompleted($data, 2)) {
             return redirect()->route('applicant.enrollment.create', [
                 'step' => $this->wizard->firstIncompleteStep($data),
             ])->with('error', 'Please complete all steps before submitting.');
@@ -130,25 +134,6 @@ class EnrollmentWizardController extends Controller
         } catch (\RuntimeException $exception) {
             return redirect()->route('applicant.enrollment.create', ['step' => 2])
                 ->with('error', $exception->getMessage());
-        }
-
-        if (! empty($data['payment_method'])) {
-            $paymentData = [
-                'payment_method' => $data['payment_method'],
-                'payer_name' => $data['payer_name'],
-                'payer_reference' => $data['payer_reference'],
-                'amount' => $data['amount'],
-                'remarks' => $data['remarks'] ?? null,
-            ];
-
-            try {
-                $payment = $this->paymentService->submit($enrollment, $request->user(), $paymentData, $data['payment_proof'] ?? null);
-
-                User::notifyAdmins(new NewPaymentSubmitted($payment));
-            } catch (\RuntimeException) {
-                // Enrollment was created; payment can be submitted later from the dashboard.
-                $enrollment->update(['payment_status' => Enrollment::PAYMENT_UNPAID]);
-            }
         }
 
         User::notifyAdmins(new NewEnrollmentSubmitted($enrollment->load('user')));
@@ -177,7 +162,6 @@ class EnrollmentWizardController extends Controller
         $class = match ($step) {
             1 => EnrollmentStepOneRequest::class,
             2 => EnrollmentStepTwoRequest::class,
-            3 => EnrollmentStepFourRequest::class,
             default => null,
         };
 

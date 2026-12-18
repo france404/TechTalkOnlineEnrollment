@@ -1,14 +1,13 @@
 <x-layouts.admin :pageTitle="'Enrollment '.$enrollment->reference_number">
     {{-- Header --}}
-    <section class="rounded-2xl border border-tech-border bg-abyss tech-grid px-8 py-7">
+    <section class="rounded-2xl border border-tech-border bg-abyss tech-grid px-4 py-6 sm:px-8 sm:py-7">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="tech-label rounded-full border border-cyan-glow/40 bg-cyan-glow/10 px-4 py-1.5 text-cyan-glow">{{ $enrollment->reference_number }}</span>
+                    <span class="tech-label max-w-full break-all rounded-full border border-cyan-glow/40 bg-cyan-glow/10 px-3 py-1.5 text-cyan-glow sm:px-4">{{ $enrollment->reference_number }}</span>
                     <x-status-badge :status="$enrollment->status" />
-                    <x-payment-badge :status="$enrollment->payment_status" />
                 </div>
-                <h2 class="display-heading mt-4 text-3xl">{{ $enrollment->program->title }}</h2>
+                <h2 class="display-heading mt-4 break-words text-2xl sm:text-3xl">{{ $enrollment->program->title }}</h2>
                 <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-mist">
                     <span class="inline-flex items-center gap-1.5">
                         <x-icon name="user" class="h-3.5 w-3.5 text-mint" />
@@ -45,10 +44,6 @@
                     ['cake', 'Date of Birth', $enrollment->user->profile?->date_of_birth?->format('F j, Y') ?? '—'],
                     ['user', 'Gender', $enrollment->user->profile?->gender ? ucfirst($enrollment->user->profile->gender) : '—'],
                     ['heart', 'Civil Status', $enrollment->user->profile?->civil_status ? ucfirst($enrollment->user->profile->civil_status) : '—'],
-                    ['briefcase', 'Occupation', $enrollment->user->profile?->occupation ?? '—'],
-                    ['cpu', 'Technician Knowledge', \App\Models\ApplicantProfile::TECHNICIAN_KNOWLEDGE_LEVELS[$enrollment->user->profile?->technician_knowledge ?? ''] ?? '—'],
-                    ['wrench', 'Repair Experience', $enrollment->user->profile?->previous_repair_experience ? ucfirst($enrollment->user->profile->previous_repair_experience) : '—'],
-                    ['siren', 'Emergency Contact', ($enrollment->user->profile?->emergency_contact_person ?? '—').(! empty($enrollment->user->profile?->emergency_contact_number) ? ' · '.$enrollment->user->profile->emergency_contact_number : '')],
                     ['graduation-cap', 'Program', $enrollment->program->title],
                     ['calendar-days', 'Batch', $enrollment->batch?->name ?? 'Not assigned'],
                     ['clock', 'Schedule', $enrollment->batch?->schedule ?? '—'],
@@ -58,7 +53,7 @@
                             <x-icon :name="$icon" class="h-3.5 w-3.5" />
                             {{ $label }}
                         </p>
-                        <p class="mt-1 text-sm font-medium text-starlight">{{ $value }}</p>
+                        <p class="mt-1 break-email text-sm font-medium text-starlight">{{ $value }}</p>
                     </div>
                 @endforeach
                 <div class="sm:col-span-2">
@@ -112,61 +107,10 @@
         </section>
     </div>
 
-    {{-- Payments --}}
-    <section class="mt-6 rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
-            <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Payments</h3>
-            <span class="tech-label text-mist">Fee: PHP {{ number_format((float) $enrollment->fee_amount) }}</span>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="tech-table min-w-[720px]">
-                <thead>
-                    <tr>
-                        <th>Reference</th>
-                        <th>Method</th>
-                        <th>Payer / Reference</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Proof</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($enrollment->payments as $payment)
-                        <tr>
-                            <td>
-                                <a href="{{ route('admin.payments.show', $payment) }}" class="font-tech text-xs tracking-wider text-cyan-glow transition-colors hover:text-mint">
-                                    {{ $payment->reference_number }}
-                                </a>
-                                <p class="mt-0.5 text-xs text-mist">{{ $payment->created_at->format('M j, Y') }}</p>
-                            </td>
-                            <td class="text-sm">{{ $payment->payment_method }}</td>
-                            <td class="text-sm text-mist">{{ $payment->payer_name }} · {{ $payment->payer_reference }}</td>
-                            <td class="text-sm font-semibold">PHP {{ number_format((float) $payment->amount) }}</td>
-                            <td>
-                                <span class="badge border {{ $payment->status === 'verified' ? 'border-mint/30 bg-mint/10 text-mint' : ($payment->status === 'rejected' ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400') }}">
-                                    {{ $payment->statusLabel() }}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="{{ route('documents.payment-proof', $payment) }}"
-                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-glow transition-colors hover:text-mint">
-                                    <x-icon name="download" class="h-3.5 w-3.5" />
-                                    View
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="py-8 text-center text-sm text-mist">No payments submitted.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-
     {{-- Status management --}}
-    <section class="mt-6 rounded-2xl border border-mint/25 bg-abyss p-8"
+    <section class="mt-6 rounded-2xl border border-mint/25 bg-abyss p-5 sm:p-8"
              x-data="{ status: '{{ old('status', $enrollment->status) }}' }">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Status Management</h3>
                 <p class="mt-1 text-xs text-mist">Update the application status. The applicant is notified automatically on every change.</p>

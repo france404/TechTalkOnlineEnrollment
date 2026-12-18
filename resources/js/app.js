@@ -2,12 +2,14 @@ import Alpine from 'alpinejs';
 import { createIcons } from 'lucide';
 import certificateBatchManager from './certificate-batch-manager';
 import confirmDialog from './confirm-dialog';
+import supportChat from './support-chat';
 import { icons } from './icons';
 
 window.Alpine = Alpine;
 
 Alpine.data('confirmDialog', confirmDialog);
 Alpine.data('certificateBatchManager', certificateBatchManager);
+Alpine.data('supportChat', supportChat);
 
 /**
  * Strip solid corner backgrounds from a logo and return a transparent PNG File.

@@ -60,13 +60,6 @@
                         <x-icon name="file-text" class="h-4.5 w-4.5" />
                         Enrollments
                     </a>
-                    <a href="{{ route('admin.payments.index') }}" class="sidebar-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
-                        <x-icon name="credit-card" class="h-4.5 w-4.5" />
-                        Payment Verification
-                        @if (($pendingPayments ?? 0) > 0)
-                            <span class="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-void">{{ $pendingPayments }}</span>
-                        @endif
-                    </a>
 
                     <p class="tech-label px-2 pb-2 pt-5 text-mist/60">Training</p>
                     <a href="{{ route('admin.programs.index') }}" class="sidebar-link {{ request()->routeIs('admin.programs.*') ? 'active' : '' }}">
@@ -105,6 +98,10 @@
                         <x-icon name="award" class="h-4.5 w-4.5" />
                         Certificates Training
                     </a>
+                    <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}">
+                        <x-icon name="star" class="h-4.5 w-4.5" />
+                        Testimonials
+                    </a>
                     <a href="{{ route('admin.announcements.index') }}" class="sidebar-link {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
                         <x-icon name="megaphone" class="h-4.5 w-4.5" />
                         Announcements
@@ -119,31 +116,63 @@
                         <x-icon name="shield-user" class="h-4.5 w-4.5" />
                         Users
                     </a>
-                    <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
-                        <x-icon name="settings" class="h-4.5 w-4.5" />
-                        Website Settings
-                    </a>
-                    <div x-data="{ open: {{ request()->routeIs('admin.testing.*') ? 'true' : 'false' }} }">
+                    @php
+                        $activeSettingsSection = request()->routeIs('admin.settings')
+                            ? request()->query('section', 'home')
+                            : null;
+                        $websiteSettingsOpen = request()->routeIs('admin.settings', 'admin.tools.*', 'admin.achievements.*');
+                    @endphp
+                    <div x-data="{ open: {{ $websiteSettingsOpen ? 'true' : 'false' }} }">
                         <button type="button"
                                 @click="open = !open"
-                                class="sidebar-link w-full {{ request()->routeIs('admin.testing.*') ? 'active' : '' }}"
+                                class="sidebar-link w-full {{ $websiteSettingsOpen ? 'active' : '' }}"
                                 :aria-expanded="open.toString()">
-                            <x-icon name="flask-conical" class="h-4.5 w-4.5" />
-                            <span class="flex-1 text-left">Testing</span>
+                            <x-icon name="settings" class="h-4.5 w-4.5" />
+                            <span class="flex-1 text-left">Website Settings</span>
                             <span class="inline-flex transition-transform duration-200" :class="open ? 'rotate-180' : ''">
                                 <x-icon name="chevron-down" class="h-4 w-4" />
                             </span>
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-4">
-                            <a href="{{ route('admin.testing.email-outbox') }}"
-                               class="sidebar-link {{ request()->routeIs('admin.testing.email-outbox*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.settings', ['section' => 'home']) }}"
+                               class="sidebar-link {{ $activeSettingsSection === 'home' ? 'active' : '' }}">
                                 <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
-                                Email outbox
+                                Home
                             </a>
-                            <a href="{{ route('admin.testing.mock-data') }}"
-                               class="sidebar-link {{ request()->routeIs('admin.testing.mock-data*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.tools.index') }}"
+                               class="sidebar-link {{ request()->routeIs('admin.tools.*') ? 'active' : '' }}">
                                 <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
-                                Mock data
+                                Tools
+                            </a>
+                            <a href="{{ route('admin.settings', ['section' => 'about']) }}"
+                               class="sidebar-link {{ $activeSettingsSection === 'about' ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                About
+                            </a>
+                            <a href="{{ route('admin.programs.index') }}"
+                               class="sidebar-link {{ request()->routeIs('admin.programs.*') ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                Training
+                            </a>
+                            <a href="{{ route('admin.settings', ['section' => 'how-to-enroll']) }}"
+                               class="sidebar-link {{ $activeSettingsSection === 'how-to-enroll' ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                How to Enroll
+                            </a>
+                            <a href="{{ route('admin.achievements.index') }}"
+                               class="sidebar-link {{ request()->routeIs('admin.achievements.*') ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                Achievements
+                            </a>
+                            <a href="{{ route('admin.settings', ['section' => 'contact']) }}"
+                               class="sidebar-link {{ $activeSettingsSection === 'contact' ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                Contact
+                            </a>
+                            <a href="{{ route('admin.settings', ['section' => 'techtalk-branch']) }}"
+                               class="sidebar-link {{ $activeSettingsSection === 'techtalk-branch' ? 'active' : '' }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50"></span>
+                                TechTalk Branch
                             </a>
                         </div>
                     </div>
@@ -154,10 +183,6 @@
                     <a href="{{ route('admin.qr-codes.index') }}" class="sidebar-link {{ request()->routeIs('admin.qr-codes.*') ? 'active' : '' }}">
                         <x-icon name="qr-code" class="h-4.5 w-4.5" />
                         QR Code Generator
-                    </a>
-                    <a href="{{ route('admin.achievements.index') }}" class="sidebar-link {{ request()->routeIs('admin.achievements.*') ? 'active' : '' }}">
-                        <x-icon name="images" class="h-4.5 w-4.5" />
-                        Achievements Carousel
                     </a>
                     <a href="{{ route('admin.profile') }}" class="sidebar-link {{ request()->routeIs('admin.profile*') ? 'active' : '' }}">
                         <x-icon name="user-round" class="h-4.5 w-4.5" />
@@ -184,7 +209,7 @@
                         @endif
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-starlight">{{ auth()->user()->first_name }} {{ auth()->user()->last_name }}</p>
-                            <p class="truncate text-xs text-mist">{{ auth()->user()->email }}</p>
+                            <p class="break-email text-xs text-mist">{{ auth()->user()->email }}</p>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -212,14 +237,14 @@
         {{-- Main content --}}
         <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:pl-72">
             {{-- Topbar --}}
-            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-tech-border bg-void/80 px-4 backdrop-blur-xl sm:h-[72px] sm:gap-4 sm:px-6 md:px-8">
+            <header class="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-tech-border bg-void/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:min-h-[72px] sm:gap-4 sm:px-6 md:px-8">
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     <button x-data @click="$dispatch('open-sidebar')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-tech-border text-mist transition-colors hover:text-starlight lg:hidden" aria-label="Open menu">
                         <x-icon name="menu" class="h-5 w-5" />
                     </button>
                     <div class="min-w-0">
                         <p class="tech-label text-cyan-glow max-[360px]:hidden">Admin Console</p>
-                        <h1 class="truncate font-display text-base font-bold text-starlight sm:text-lg">{{ $pageTitle ?? 'Dashboard' }}</h1>
+                        <h1 class="break-words font-display text-base font-bold text-starlight sm:truncate sm:text-lg">{{ $pageTitle ?? 'Dashboard' }}</h1>
                     </div>
                 </div>
 
@@ -230,14 +255,6 @@
                             <span class="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-cyan-glow px-1 text-[10px] font-bold text-void">{{ $unreadCount }}</span>
                         @endif
                     </a>
-                    @if ($pendingPayments ?? 0)
-                        <a href="{{ route('admin.payments.index', ['status' => 'pending_verification']) }}"
-                           class="badge border border-amber-500/40 bg-amber-500/10 text-amber-400">
-                            <span class="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                            <span class="sm:hidden">{{ $pendingPayments }}</span>
-                            <span class="hidden sm:inline">{{ $pendingPayments }} payment{{ $pendingPayments === 1 ? '' : 's' }} pending</span>
-                        </a>
-                    @endif
                 </div>
             </header>
 
@@ -251,5 +268,7 @@
             </footer>
         </div>
     </div>
+
+    <x-support-chat accent="cyan" role="admin" />
 </body>
 </html>

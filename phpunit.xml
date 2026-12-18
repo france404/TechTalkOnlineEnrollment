@@ -24,6 +24,8 @@
         <env name="DB_DATABASE" value="techtalkonlineenrollment_testing"/>
         <env name="DB_URL" value=""/>
         <env name="LOGIN_OTP_ENABLED" value="true"/>
+        <env name="GEMINI_API_KEY" value="" force="true"/>
+        <env name="GEMINI_MODEL" value="gemini-2.0-flash" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

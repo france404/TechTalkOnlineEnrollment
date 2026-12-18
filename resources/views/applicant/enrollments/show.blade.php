@@ -7,7 +7,6 @@
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span class="tech-label max-w-full break-all rounded-full border border-mint/40 bg-mint/10 px-3 py-1.5 text-mint sm:px-4">{{ $enrollment->reference_number }}</span>
                     <x-status-badge :status="$enrollment->status" />
-                    <x-payment-badge :status="$enrollment->payment_status" />
                 </div>
                 <h2 class="display-heading mt-4 text-2xl sm:text-4xl">{{ $enrollment->program->title }}</h2>
                 <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-mist">
@@ -28,11 +27,6 @@
                         <x-icon name="file-check-2" class="h-4 w-4" />
                         VIEW CONFIRMATION
                     </a>
-                @elseif ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_UNPAID && ! in_array($enrollment->status, [\App\Models\Enrollment::STATUS_REJECTED, \App\Models\Enrollment::STATUS_CANCELLED]))
-                    <a href="{{ route('applicant.payments.create', $enrollment) }}" class="btn-primary w-full !px-5 !py-2.5 !text-sm sm:w-auto">
-                        <x-icon name="credit-card" class="h-4 w-4" />
-                        SUBMIT PAYMENT
-                    </a>
                 @endif
                 <a href="{{ route('applicant.enrollments.index') }}" class="btn-ghost w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                     <x-icon name="arrow-left" class="h-4 w-4" />
@@ -45,7 +39,7 @@
     {{-- Tracker --}}
     <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-4 sm:p-8">
         <h3 class="tech-label text-cyan-glow">Enrollment Tracker</h3>
-        <ol class="mt-6 grid gap-6 sm:grid-cols-5">
+        <ol class="mt-6 grid gap-6 sm:grid-cols-4">
             @foreach ($enrollment->trackerSteps() as $index => $trackerStep)
                 <li>
                     <div class="flex items-center gap-3">
@@ -94,7 +88,7 @@
                             <x-icon :name="$icon" class="h-3.5 w-3.5" />
                             {{ $label }}
                         </p>
-                        <p class="mt-1 text-sm font-medium text-starlight">{{ $value }}</p>
+                        <p class="mt-1 break-email text-sm font-medium text-starlight">{{ $value }}</p>
                     </div>
                 @endforeach
                 @if ($enrollment->batch)
@@ -152,62 +146,6 @@
             </div>
         </section>
     </div>
-
-    {{-- Payment history --}}
-    <section class="mt-6 rounded-2xl border border-tech-border bg-abyss">
-        <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
-            <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Payment History</h3>
-            <a href="{{ route('applicant.payments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-mint transition-colors hover:text-lime-pop">
-                ALL PAYMENTS
-                <x-icon name="arrow-right" class="h-3.5 w-3.5" />
-            </a>
-        </div>
-        <div class="table-scroll">
-            <table class="tech-table min-w-[640px]">
-                <thead>
-                    <tr>
-                        <th>Reference No.</th>
-                        <th>Method</th>
-                        <th>Payer Reference</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Proof</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($enrollment->payments as $payment)
-                        <tr>
-                            <td class="font-tech text-xs tracking-wider text-mint">{{ $payment->reference_number }}</td>
-                            <td class="text-sm">{{ $payment->payment_method }}</td>
-                            <td class="text-sm text-mist">{{ $payment->payer_name }} · {{ $payment->payer_reference }}</td>
-                            <td class="text-sm font-semibold">PHP {{ number_format((float) $payment->amount) }}</td>
-                            <td>
-                                <span class="badge border {{ $payment->status === 'verified' ? 'border-mint/30 bg-mint/10 text-mint' : ($payment->status === 'rejected' ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-400') }}">
-                                    {{ $payment->statusLabel() }}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="{{ route('documents.payment-proof', $payment) }}"
-                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-mint transition-colors hover:text-lime-pop">
-                                    <x-icon name="download" class="h-3.5 w-3.5" />
-                                    View
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-sm text-mist">
-                                No payments submitted yet.
-                                @if ($enrollment->payment_status === \App\Models\Enrollment::PAYMENT_UNPAID && ! in_array($enrollment->status, [\App\Models\Enrollment::STATUS_REJECTED, \App\Models\Enrollment::STATUS_CANCELLED]))
-                                    <a href="{{ route('applicant.payments.create', $enrollment) }}" class="text-mint underline-offset-4 hover:underline">Submit your payment now</a>.
-                                @endif
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
 
     {{-- Cancel application --}}
     @if (in_array($enrollment->status, [\App\Models\Enrollment::STATUS_PENDING, \App\Models\Enrollment::STATUS_UNDER_REVIEW, \App\Models\Enrollment::STATUS_WAITLISTED]))

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\NotificationRedirect;
 use App\Support\SidebarBadges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,9 +34,10 @@ class NotificationController extends Controller
         $notification->markAsRead();
         SidebarBadges::forgetUnreadCount($user->id);
 
-        $url = $notification->data['url'] ?? route('admin.notifications');
-
-        return redirect()->to($url);
+        return redirect()->to(NotificationRedirect::to(
+            $notification->data['url'] ?? null,
+            route('admin.notifications', [], false),
+        ));
     }
 
     public function readAll(Request $request): RedirectResponse

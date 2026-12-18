@@ -62,7 +62,7 @@
                                     <span class="text-sm font-medium text-starlight">{{ $user->full_name }}</span>
                                 </div>
                             </td>
-                            <td class="text-sm text-mist">{{ $user->email }}</td>
+                            <td class="break-email text-sm text-mist">{{ $user->email }}</td>
                             <td class="text-sm text-mist">{{ $user->contact_number ?? '—' }}</td>
                             <td>
                                 <span class="badge border {{ $user->isAdmin() ? 'border-cyan-glow/30 bg-cyan-glow/10 text-cyan-glow' : 'border-mint/30 bg-mint/10 text-mint' }}">
@@ -92,7 +92,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-sm text-mist">No user accounts match your filters.</td>
+                            <td colspan="7" class="py-12 text-center text-sm text-mist"><div class="table-empty">No user accounts match your filters.</div></td>
                         </tr>
                     @endforelse
                 </tbody>

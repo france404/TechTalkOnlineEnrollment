@@ -36,6 +36,13 @@ export default function confirmDialog({ submitName = null, submitValue = null } 
             }
 
             this.form = this.form ?? this.$el.closest('form') ?? control?.closest('form');
+
+            if (this.form && ! this.form.checkValidity()) {
+                this.form.reportValidity();
+
+                return;
+            }
+
             this.submitting = false;
             this.open = true;
         },

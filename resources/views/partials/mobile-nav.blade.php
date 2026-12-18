@@ -24,6 +24,10 @@
                 <x-icon name="home" class="h-4.5 w-4.5" />
                 Home
             </a>
+            <a href="{{ route('public.tools') }}" class="sidebar-link {{ request()->routeIs('public.tools') ? 'active' : '' }}">
+                <x-icon name="tool-case" class="h-4.5 w-4.5" />
+                Tools
+            </a>
             <a href="{{ route('public.about') }}" class="sidebar-link {{ request()->routeIs('public.about') ? 'active' : '' }}">
                 <x-icon name="info" class="h-4.5 w-4.5" />
                 About

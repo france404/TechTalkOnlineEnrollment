@@ -11,7 +11,7 @@
         </div>
     </section>
 
-    <section class="mt-6 rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+    <section class="mt-6 rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         <p class="tech-label text-cyan-glow">Testing</p>
         <h2 class="mt-2 font-display text-xl font-bold uppercase text-starlight">Generate mock data</h2>
         <p class="mt-2 text-xs text-mist">Create applicants, enrollments, or payments for UI and workflow testing.</p>

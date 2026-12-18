@@ -7,8 +7,11 @@ use App\Models\TrainingProgram;
 use App\Services\EmailOutbox;
 use App\Support\Breadcrumbs;
 use App\Support\SidebarBadges;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +32,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! app()->isProduction());
+
+        RateLimiter::for('support-chat', function (Request $request) {
+            if ($request->user() !== null) {
+                return Limit::perMinute(20)->by('user:'.$request->user()->id);
+            }
+
+            return Limit::perMinute(8)->by('ip:'.$request->ip());
+        });
 
         TrainingProgram::saved(function (): void {
             Cache::forget('techtalk.footer-programs');
@@ -60,7 +71,6 @@ class AppServiceProvider extends ServiceProvider
             if ($user === null) {
                 $view->with([
                     'unreadCount' => 0,
-                    'pendingPayments' => 0,
                 ]);
             } else {
                 $user->loadMissing('avatar.uploadedFile');
@@ -79,10 +89,6 @@ class AppServiceProvider extends ServiceProvider
                     Breadcrumbs::forRequest(is_string($pageTitle) ? $pageTitle : null),
                 );
             }
-        });
-
-        View::composer('components.layouts.admin', function ($view): void {
-            $view->with('pendingPayments', SidebarBadges::pendingPaymentsCount());
         });
     }
 }

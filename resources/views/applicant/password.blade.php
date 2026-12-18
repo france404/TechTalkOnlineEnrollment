@@ -1,6 +1,6 @@
 <x-layouts.portal :pageTitle="'Change Password'">
     <div class="mx-auto max-w-xl">
-        <form method="POST" action="{{ route('applicant.password.update') }}" class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+        <form method="POST" action="{{ route('applicant.password.update') }}" class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
             @csrf
             @method('PUT')
 

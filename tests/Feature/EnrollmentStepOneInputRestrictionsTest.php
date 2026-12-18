@@ -52,20 +52,22 @@ class EnrollmentStepOneInputRestrictionsTest extends TestCase
         $this->assertSame('09171234567', session('enrollment_wizard.contact_number'));
     }
 
-    public function test_step_one_allows_empty_emergency_contact(): void
+    public function test_step_one_does_not_collect_emergency_contact(): void
     {
         $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
 
         $this->actingAs($applicant)
-            ->post(route('applicant.enrollment.save', ['step' => 1]), $this->payload([
-                'emergency_contact_person' => '',
-                'emergency_contact_number' => '',
-            ]))
+            ->get(route('applicant.enrollment.create', ['step' => 1]))
+            ->assertOk()
+            ->assertDontSee('Emergency Contact', false);
+
+        $this->actingAs($applicant)
+            ->post(route('applicant.enrollment.save', ['step' => 1]), $this->payload())
             ->assertRedirect(route('applicant.enrollment.create', ['step' => 2]))
             ->assertSessionDoesntHaveErrors();
 
-        $this->assertNull(session('enrollment_wizard.emergency_contact_person'));
-        $this->assertNull(session('enrollment_wizard.emergency_contact_number'));
+        $this->assertArrayNotHasKey('emergency_contact_person', session('enrollment_wizard'));
+        $this->assertArrayNotHasKey('emergency_contact_number', session('enrollment_wizard'));
     }
 
     /**
@@ -86,8 +88,6 @@ class EnrollmentStepOneInputRestrictionsTest extends TestCase
             'region' => ApplicantProfile::REGION_VISAYAS,
             'contact_number' => '09171234567',
             'email' => 'juan@example.com',
-            'emergency_contact_person' => 'Maria Dela Cruz',
-            'emergency_contact_number' => '09179876543',
         ], $overrides);
     }
 }

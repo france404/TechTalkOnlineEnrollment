@@ -107,6 +107,9 @@ class Breadcrumbs
             'admin.settings' => [],
             'admin.logs.index' => [],
             'admin.qr-codes.index' => [],
+            'admin.tools.index' => [],
+            'admin.tools.create' => [['Tools', 'admin.tools.index']],
+            'admin.tools.edit' => [['Tools', 'admin.tools.index']],
             'admin.achievements.index' => [],
             'admin.reports.index' => [],
 
@@ -116,9 +119,6 @@ class Breadcrumbs
 
             'admin.enrollments.index' => [],
             'admin.enrollments.show' => [['Enrollments', 'admin.enrollments.index']],
-
-            'admin.payments.index' => [],
-            'admin.payments.show' => [['Payment Verification', 'admin.payments.index']],
 
             'admin.programs.index' => [],
             'admin.programs.create' => [['Training Programs', 'admin.programs.index']],
@@ -138,6 +138,7 @@ class Breadcrumbs
             'admin.certificates.create' => [['Certificates Training', 'admin.certificates.index']],
             'admin.certificates.show' => [['Certificates Training', 'admin.certificates.index']],
 
+            'admin.testimonials.index' => [],
             'admin.announcements.index' => [],
             'admin.announcements.create' => [['Announcements', 'admin.announcements.index']],
             'admin.announcements.edit' => [['Announcements', 'admin.announcements.index']],
@@ -162,6 +163,7 @@ class Breadcrumbs
             'applicant.programs' => [],
             'applicant.schedules' => [],
             'applicant.certificates' => [],
+            'applicant.testimonial' => [],
             'applicant.certificates.show' => [['Certificates', 'applicant.certificates']],
             'applicant.profile' => [],
             'applicant.password' => [['My Profile', 'applicant.profile']],
@@ -169,9 +171,6 @@ class Breadcrumbs
             'applicant.enrollments.index' => [],
             'applicant.enrollments.show' => [['My Enrollment', 'applicant.enrollments.index']],
             'applicant.enrollments.confirmation' => [['My Enrollment', 'applicant.enrollments.index']],
-
-            'applicant.payments.index' => [],
-            'applicant.payments.create' => [['Payments', 'applicant.payments.index']],
 
             'applicant.enrollment.start' => [],
             'applicant.enrollment.create' => [['Enrollment', 'applicant.enrollment.start']],
@@ -190,11 +189,12 @@ class Breadcrumbs
             'admin.settings' => 'Website Settings',
             'admin.logs.index' => 'Activity Logs',
             'admin.qr-codes.index' => 'QR Code Generator',
+            'admin.tools.index' => 'Tools',
+            'admin.tools.create' => 'New Tool',
             'admin.achievements.index' => 'Achievements Carousel',
             'admin.reports.index' => 'Reports',
             'admin.applicants.index' => 'Applicants',
             'admin.enrollments.index' => 'Enrollments',
-            'admin.payments.index' => 'Payment Verification',
             'admin.programs.index' => 'Training Programs',
             'admin.programs.create' => 'New Training Program',
             'admin.batches.index' => 'Batches & Schedules',
@@ -205,6 +205,7 @@ class Breadcrumbs
             'admin.batches-location.locations.create' => 'New Location',
             'admin.certificates.index' => 'Certificates Training',
             'admin.certificates.create' => 'New Certificate Batch',
+            'admin.testimonials.index' => 'Testimonials',
             'admin.announcements.index' => 'Announcements',
             'admin.announcements.create' => 'New Announcement',
             'admin.users.index' => 'Users',
@@ -226,12 +227,11 @@ class Breadcrumbs
             'applicant.programs' => 'Training Programs',
             'applicant.schedules' => 'My Schedule',
             'applicant.certificates' => 'Certificates',
+            'applicant.testimonial' => 'Testimonial',
             'applicant.profile' => 'My Profile',
             'applicant.password' => 'Change Password',
             'applicant.enrollments.index' => 'My Enrollment',
             'applicant.enrollments.confirmation' => 'Application Submitted',
-            'applicant.payments.index' => 'Payments',
-            'applicant.payments.create' => 'Submit Payment',
             'applicant.enrollment.start' => 'Enrollment',
             'applicant.enrollment.create' => 'Enrollment',
         ];

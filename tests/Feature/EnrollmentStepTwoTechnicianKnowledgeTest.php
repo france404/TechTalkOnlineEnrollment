@@ -14,42 +14,7 @@ class EnrollmentStepTwoTechnicianKnowledgeTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_step_two_form_shows_technician_knowledge_select(): void
-    {
-        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-
-        $this->actingAs($applicant)
-            ->withSession([
-                EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
-            ])
-            ->get(route('applicant.enrollment.create', ['step' => 2]))
-            ->assertOk()
-            ->assertSee('Technician Knowledge', false)
-            ->assertSee('Beginner — zero knowledge', false)
-            ->assertSee('Moderate — has some knowledge', false)
-            ->assertSee('Intermediate — fairly advanced', false)
-            ->assertSee('Advanced — has full knowledge', false);
-    }
-
-    public function test_step_two_requires_technician_knowledge(): void
-    {
-        $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
-        $program = TrainingProgram::factory()->create();
-
-        $payload = $this->stepTwoPayload($program->id);
-        unset($payload['technician_knowledge']);
-
-        $this->actingAs($applicant)
-            ->withSession([
-                EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
-            ])
-            ->from(route('applicant.enrollment.create', ['step' => 2]))
-            ->post(route('applicant.enrollment.save', ['step' => 2]), $payload)
-            ->assertRedirect(route('applicant.enrollment.create', ['step' => 2]))
-            ->assertSessionHasErrors('technician_knowledge');
-    }
-
-    public function test_step_two_persists_technician_knowledge_in_wizard_session(): void
+    public function test_step_two_does_not_collect_technician_knowledge(): void
     {
         $applicant = User::factory()->create(['role' => User::ROLE_APPLICANT]);
         $program = TrainingProgram::factory()->create();
@@ -58,16 +23,14 @@ class EnrollmentStepTwoTechnicianKnowledgeTest extends TestCase
             ->withSession([
                 EnrollmentWizard::SESSION_KEY => $this->completedStepOneData(),
             ])
-            ->post(route('applicant.enrollment.save', ['step' => 2]), $this->stepTwoPayload(
-                $program->id,
-                ApplicantProfile::TECHNICIAN_KNOWLEDGE_MODERATE,
-            ))
-            ->assertRedirect(route('applicant.enrollment.create', ['step' => 3]));
+            ->post(route('applicant.enrollment.save', ['step' => 2]), $this->stepTwoPayload($program->id))
+            ->assertRedirect(route('applicant.enrollment.create', ['step' => 3]))
+            ->assertSessionDoesntHaveErrors();
 
-        $this->assertSame(
-            ApplicantProfile::TECHNICIAN_KNOWLEDGE_MODERATE,
-            session('enrollment_wizard.technician_knowledge')
-        );
+        $this->assertArrayNotHasKey('technician_knowledge', session('enrollment_wizard'));
+        $this->assertArrayNotHasKey('previous_repair_experience', session('enrollment_wizard'));
+        $this->assertArrayNotHasKey('occupation', session('enrollment_wizard'));
+        $this->assertArrayNotHasKey('training_location_id', session('enrollment_wizard'));
     }
 
     /**

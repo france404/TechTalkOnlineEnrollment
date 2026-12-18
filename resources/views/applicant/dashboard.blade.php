@@ -33,22 +33,49 @@
                     @endif
                 </p>
             </div>
-            <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary w-full shrink-0 sm:w-auto">
-                <x-icon name="zap" class="h-4.5 w-4.5" />
-                {{ $activeEnrollment ? 'NEW ENROLLMENT' : 'START ENROLLMENT' }}
+            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <a href="{{ route('applicant.testimonial') }}" class="btn-outline w-full shrink-0 sm:w-auto">
+                    <x-icon name="star" class="h-4.5 w-4.5" />
+                    {{ $testimonial ? 'UPDATE TESTIMONIAL' : 'TESTIMONIAL' }}
+                </a>
+                <a href="{{ route('applicant.enrollment.start') }}" class="btn-primary w-full shrink-0 sm:w-auto">
+                    <x-icon name="zap" class="h-4.5 w-4.5" />
+                    {{ $activeEnrollment ? 'NEW ENROLLMENT' : 'START ENROLLMENT' }}
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-4 sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+                <p class="tech-label text-mint">Training feedback</p>
+                <h3 class="mt-2 font-display text-lg font-bold uppercase text-starlight">Rate your training</h3>
+                <p class="mt-1 text-sm text-mist">
+                    @if ($testimonial)
+                        You rated the training {{ $testimonial->rating }} out of 5. You can update your testimonial anytime.
+                    @elseif ($canSubmitTestimonial)
+                        Tell us how the training went. 1 is the lowest and 5 is the highest.
+                    @else
+                        After you finish training, use this button to rate the program from 1 to 5.
+                    @endif
+                </p>
+            </div>
+            <a href="{{ route('applicant.testimonial') }}" class="btn-primary w-full shrink-0 !px-5 !py-2.5 !text-sm sm:w-auto">
+                <x-icon name="star" class="h-4 w-4" />
+                {{ $testimonial ? 'UPDATE RATING' : 'RATE TRAINING' }}
             </a>
         </div>
     </section>
 
     {{-- Stat cards --}}
-    <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="mt-8 grid gap-4 sm:grid-cols-2">
         @foreach ([
             ['loader', 'Pending Review', $stats['pending'], 'text-amber-400', 'border-amber-500/30'],
             ['check-circle-2', 'Approved', $stats['approved'], 'text-mint', 'border-mint/30'],
-            ['wallet', 'Awaiting Payment', $stats['unpaid'] + $stats['awaiting_payment_verification'], 'text-cyan-glow', 'border-cyan-glow/30'],
         ] as [$icon, $label, $value, $textColor, $borderColor])
             <div class="neon-card rounded-2xl p-4 sm:p-6">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg border {{ $borderColor }} bg-void">
                         <x-icon :name="$icon" class="h-5 w-5 {{ $textColor }}" />
                     </span>
@@ -79,7 +106,6 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <x-status-badge :status="$activeEnrollment->status" />
-                    <x-payment-badge :status="$activeEnrollment->payment_status" />
                     <a href="{{ route('applicant.enrollments.show', $activeEnrollment) }}" class="btn-outline w-full !px-5 !py-2.5 !text-sm sm:w-auto">
                         VIEW DETAILS
                         <x-icon name="arrow-right" class="h-4 w-4" />
@@ -88,7 +114,7 @@
             </div>
 
             {{-- Tracker --}}
-            <ol class="mt-8 grid gap-4 sm:grid-cols-5">
+            <ol class="mt-8 grid gap-4 sm:grid-cols-4">
                 @foreach ($activeEnrollment->trackerSteps() as $index => $trackerStep)
                     <li class="relative">
                         <div class="flex items-center gap-3">
@@ -116,7 +142,7 @@
     <div class="mt-8 grid gap-6 lg:grid-cols-3">
         {{-- Recent enrollments --}}
         <section class="rounded-2xl border border-tech-border bg-abyss lg:col-span-2">
-            <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tech-border px-4 py-5 sm:px-6">
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">My Applications</h3>
                 <a href="{{ route('applicant.enrollments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-mint transition-colors hover:text-lime-pop">
                     View all
@@ -130,7 +156,6 @@
                             <th>Reference</th>
                             <th>Program</th>
                             <th>Status</th>
-                            <th>Payment</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -144,13 +169,14 @@
                                 </td>
                                 <td class="text-sm">{{ $enrollment->program->title }}</td>
                                 <td><x-status-badge :status="$enrollment->status" /></td>
-                                <td><x-payment-badge :status="$enrollment->payment_status" /></td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-10 text-center text-mist">
-                                    No enrollment applications yet.
-                                    <a href="{{ route('applicant.enrollment.start') }}" class="text-mint underline-offset-4 hover:underline">Start one now</a>.
+                                <td colspan="3" class="py-10 text-center text-mist">
+                                    <div class="table-empty">
+                                        No enrollment applications yet.
+                                        <a href="{{ route('applicant.enrollment.start') }}" class="text-mint underline-offset-4 hover:underline">Start one now</a>.
+                                    </div>
                                 </td>
                             </tr>
                         @endforelse
@@ -161,7 +187,7 @@
 
         {{-- Announcements --}}
         <section class="rounded-2xl border border-tech-border bg-abyss">
-            <div class="flex items-center justify-between border-b border-tech-border px-6 py-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-tech-border px-4 py-5 sm:px-6">
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">Announcements</h3>
                 <x-icon name="megaphone" class="h-4 w-4 text-mint" />
             </div>
@@ -185,7 +211,7 @@
     {{-- My batches --}}
     @if ($myBatches->isNotEmpty())
         <section class="mt-8 rounded-2xl border border-tech-border bg-abyss p-6">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-base font-bold uppercase tracking-wide text-starlight">My Training Schedule</h3>
                 <a href="{{ route('applicant.schedules') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-mint transition-colors hover:text-lime-pop">
                     Full schedule

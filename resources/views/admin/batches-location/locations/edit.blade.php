@@ -1,6 +1,6 @@
 <x-layouts.admin :pageTitle="'Location — '.$location->name">
     <form method="POST" action="{{ route('admin.batches-location.locations.update', $location) }}"
-          class="rounded-2xl border border-tech-border bg-abyss px-8 py-8">
+          class="rounded-2xl border border-tech-border bg-abyss px-4 py-6 sm:px-8 sm:py-8">
         @csrf
         @method('PUT')
 

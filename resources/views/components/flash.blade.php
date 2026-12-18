@@ -31,7 +31,7 @@
         @click.self="open = false"
         @keydown.escape.window="open = false"
     >
-        <div class="glass-panel w-full max-w-md rounded-2xl p-8">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-5 sm:p-8">
             @foreach ($flashMessages as $flash)
                 @php
                     [$title, $iconName, $iconWrap] = match ($flash['type']) {

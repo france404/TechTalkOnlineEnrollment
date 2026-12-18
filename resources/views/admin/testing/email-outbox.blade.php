@@ -67,8 +67,8 @@
                                     class="w-full border-b border-tech-border/60 px-4 py-3 text-left transition-colors hover:bg-void/60"
                                     :class="selectedId === message.id ? 'bg-cyan-glow/10' : ''"
                                     @click="select(message.id)">
-                                <p class="truncate text-sm font-semibold text-starlight" x-text="message.subject"></p>
-                                <p class="mt-1 truncate text-xs text-mist" x-text="(message.to || []).join(', ') || 'No recipients'"></p>
+                                <p class="break-words text-sm font-semibold text-starlight" x-text="message.subject"></p>
+                                <p class="mt-1 break-email text-xs text-mist" x-text="(message.to || []).join(', ') || 'No recipients'"></p>
                                 <p class="mt-1 text-[10px] uppercase tracking-wider text-mist/60" x-text="formatTime(message.sent_at)"></p>
                             </button>
                         </template>
@@ -93,17 +93,17 @@
                             <div class="border-b border-tech-border px-5 py-4">
                                 <p class="font-display text-lg font-bold text-starlight" x-text="selected.subject"></p>
                                 <dl class="mt-3 grid gap-1 text-xs text-mist">
-                                    <div class="flex gap-2">
+                                    <div class="flex min-w-0 gap-2">
                                         <dt class="w-12 shrink-0 font-semibold text-mist/70">From</dt>
-                                        <dd class="truncate" x-text="(selected.from || []).join(', ') || '—'"></dd>
+                                        <dd class="min-w-0 break-email" x-text="(selected.from || []).join(', ') || '—'"></dd>
                                     </div>
-                                    <div class="flex gap-2">
+                                    <div class="flex min-w-0 gap-2">
                                         <dt class="w-12 shrink-0 font-semibold text-mist/70">To</dt>
-                                        <dd class="truncate" x-text="(selected.to || []).join(', ') || '—'"></dd>
+                                        <dd class="min-w-0 break-email" x-text="(selected.to || []).join(', ') || '—'"></dd>
                                     </div>
-                                    <div class="flex gap-2" x-show="(selected.cc || []).length">
+                                    <div class="flex min-w-0 gap-2" x-show="(selected.cc || []).length">
                                         <dt class="w-12 shrink-0 font-semibold text-mist/70">Cc</dt>
-                                        <dd class="truncate" x-text="(selected.cc || []).join(', ')"></dd>
+                                        <dd class="min-w-0 break-email" x-text="(selected.cc || []).join(', ')"></dd>
                                     </div>
                                     <div class="flex gap-2">
                                         <dt class="w-12 shrink-0 font-semibold text-mist/70">Sent</dt>
@@ -129,7 +129,7 @@
                     <p class="tech-label text-mint">Send test email</p>
                     <p class="mt-1 text-xs text-mist">
                         Push a sample notification to
-                        <span class="text-starlight">{{ auth()->user()->email }}</span>
+                        <span class="break-email text-starlight">{{ auth()->user()->email }}</span>
                         — it will appear in this outbox and go out via SMTP.
                     </p>
                 </div>
