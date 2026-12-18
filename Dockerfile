@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 
-FROM php:8.4-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache bash nginx supervisor libpq libzip icu-libs freetype libjpeg-turbo libpng \
  && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev libzip-dev icu-dev freetype-dev libjpeg-turbo-dev libpng-dev \
