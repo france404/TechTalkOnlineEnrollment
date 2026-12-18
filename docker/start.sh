@@ -6,6 +6,15 @@ sed -i "s/listen 10000;/listen ${PORT};/" /etc/nginx/http.d/default.conf
 
 cd /var/www/html
 
+if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+    export DB_URL="${DATABASE_URL}"
+fi
+
+if [ "${DB_CONNECTION:-}" = "pgsql" ] && [ -z "${DB_URL:-}" ]; then
+    echo "Missing DB_URL. Set it to the Render Postgres Internal Database URL."
+    exit 1
+fi
+
 php artisan migrate --force
 php artisan db:seed --class=Database\\Seeders\\AdminUserSeeder --force
 
